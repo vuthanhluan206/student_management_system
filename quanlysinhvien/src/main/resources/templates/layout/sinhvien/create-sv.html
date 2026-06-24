@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thêm Sinh Viên Mới | Quản Lý Sinh Viên</title>
+    <!-- Bootstrap 5 & FontAwesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Select2 & Flatpickr CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .form-control:focus, .form-select:focus {
+            box-shadow: none;
+            border-color: #0d6efd;
+        }
+        .card { border-radius: 15px; }
+
+        /* Select2 custom bootstrap theme styling */
+        .select2-container--default .select2-selection--single {
+            border: none !important;
+            background-color: #f8f9fa !important;
+            height: 40px !important;
+            line-height: 40px !important;
+            border-radius: 8px !important;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 40px !important;
+            padding-left: 12px !important;
+            color: #212529 !important;
+            font-size: 0.9rem;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 40px !important;
+        }
+        .select2-container.is-invalid .select2-selection--single {
+            border: 1px solid #dc3545 !important;
+            background-color: #fff8f8 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar (Giữ nguyên phần header của em) -->
+    <div class="position-fixed top-0 start-0 vh-100 shadow-lg" 
+         style="width: 260px; z-index: 1030; background-color: #1a252f;">
+        <div th:replace="~{layout/header :: sidebar('tongquan')}"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div style="margin-left: 260px; min-height: 100vh;">
+        <div class="container-fluid p-4">
+            
+            <!-- Header & Nút Quay lại -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Hệ Thống Quản Lý Sinh Viên</h4>
+                    <p class="text-muted small mb-0">Thêm mới thông tin vào cơ sở dữ liệu</p>
+                </div>
+                <a th:href="@{/admin/sinhvien}" class="btn btn-light border shadow-sm">
+                    <i class="fa-solid fa-arrow-left me-2"></i>Quay lại danh sách
+                </a>
+            </div>
+
+            <!-- Khối chứa Form nhập liệu -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3 border-bottom">
+                    <h6 class="fw-bold mb-0 text-primary">
+                        <i class="fa-solid fa-user-plus me-2"></i>Thông tin chi tiết sinh viên
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+                    
+                    <!-- QUAN TRỌNG: th:object="${sinhvien}" phải khớp với tên trong Controller -->
+                    <form th:action="@{/admin/sinhvien/create}" th:object="${sinhvien}" method="post">
+                        <div class="row g-4">
+                            
+                            <!-- Mã SV -->
+                            <!-- Mã SV -->
+<div class="col-md-6">
+    <label class="form-label fw-medium text-dark small">Mã Sinh Viên <span class="text-danger">*</span></label>
+    <input type="text" th:field="*{maSV}" 
+           class="form-control bg-light border-0 py-2" 
+           th:classappend="${#fields.hasErrors('maSV')} ? 'is-invalid' : ''"
+           required placeholder="Nhập mã sinh viên">
+    
+    <!-- HIỂN THỊ THÔNG BÁO LỖI TẠI ĐÂY -->
+    <div class="invalid-feedback" th:if="${#fields.hasErrors('maSV')}" th:errors="*{maSV}">
+        Lỗi mã sinh viên
+    </div>
+</div>
+
+                            <!-- Họ Tên -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-dark small">Họ và Tên <span class="text-danger">*</span></label>
+                                <input type="text" th:field="*{hoTen}" class="form-control bg-light border-0 py-2" 
+                                       required placeholder="Nhập đầy đủ họ tên">
+                            </div>
+
+                            <!-- Ngày Sinh -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-dark small">Ngày Sinh</label>
+                                <input type="text" th:field="*{ngaySinh}" id="ngaySinh" class="form-control bg-light border-0 py-2" placeholder="Chọn ngày sinh">
+                            </div>
+
+                            <!-- Giới Tính -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-dark small">Giới Tính</label>
+                                <select th:field="*{gioiTinh}" class="form-select bg-light border-0 py-2">
+                                    <option value="Nam">Nam</option>
+                                    <option value="Nữ">Nữ</option>
+                                    <option value="Khác">Khác</option>
+                                </select>
+                            </div>
+
+                            <!-- Email (Ánh xạ vào biến email trong Java) -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-dark small">Email Trường Cấp <span class="text-danger">*</span></label>
+                                <input type="email" th:field="*{email}" class="form-control bg-light border-0 py-2" 
+                                       required placeholder="example@student.vn">
+                            </div>
+
+                            <!-- Số Điện Thoại -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-dark small">Số Điện Thoại</label>
+                                <input type="tel" th:field="*{sdt}" class="form-control bg-light border-0 py-2" 
+                                       placeholder="Nhập số điện thoại">
+                            </div>
+
+                            <!-- Mật khẩu -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-dark small">Mật Khẩu <span class="text-danger">*</span></label>
+                                <input type="password" th:field="*{password}" class="form-control bg-light border-0 py-2" 
+                                       required placeholder="Tạo mật khẩu">
+                            </div>
+
+                            <!-- Trạng Thái -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-dark small">Trạng Thái</label>
+                                <select th:field="*{trangThai}" class="form-select bg-light border-0 py-2">
+                                    <option value="Đang học">Đang học</option>
+                                    <option value="Bảo lưu">Bảo lưu</option>
+                                    <option value="Nghỉ học">Nghỉ học</option>
+                                    <option value="Nghỉ học">Tốt nghiệp</option>
+                                </select>
+                            </div>
+
+                            <!-- Lớp Hành Chính (Sử dụng name để tránh lỗi mapping object null) -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-dark small">Lớp Hành Chính <span class="text-danger">*</span></label>
+                                <select name="lopHanhChinh" class="form-select bg-light border-0 py-2" required>
+                                    <option value="">-- Chọn lớp hành chính --</option>
+                                    <option th:each="lop : ${listLop}" 
+                                            th:value="${lop.id}" 
+                                            th:text="${lop.tenLopHc}"></option>
+                                </select> 
+                            </div>
+
+                            <!-- Địa Chỉ -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-medium text-dark small">Địa Chỉ</label>
+                                <input type="text" th:field="*{diaChi}" class="form-control bg-light border-0 py-2" 
+                                       placeholder="Nhập địa chỉ thường trú">
+                            </div>
+                        </div>
+
+                        <hr class="my-4 text-muted">
+
+                        <!-- Nút Thao Tác -->
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="reset" class="btn btn-light px-4">Làm mới</button>
+                            <button type="submit" class="btn btn-primary px-5 shadow-sm">Lưu Dữ Liệu</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div> 
+    </div> 
+
+    <!-- jQuery, Select2, Flatpickr JS -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/vn.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            // Initialize Select2 for administrative class
+            $('select[name="lopHanhChinh"]').select2({
+                placeholder: "-- Chọn lớp hành chính --",
+                allowClear: true,
+                width: '100%'
+            });
+
+            // Initialize Flatpickr for date of birth
+            flatpickr('#ngaySinh', {
+                locale: 'vn',
+                dateFormat: 'Y-m-d',
+                altInput: true,
+                altFormat: 'd/m/Y',
+                allowInput: true
+            });
+
+            // Client-side Validation logic
+            $('form').on('submit', function(e) {
+                let isValid = true;
+                
+                // Clear old alerts
+                $('.client-feedback').remove();
+                $('.is-invalid').removeClass('is-invalid');
+
+                // Check required fields
+                $(this).find('[required]').each(function() {
+                    if (!$(this).val() || $(this).val().trim() === '') {
+                        isValid = false;
+                        $(this).addClass('is-invalid');
+                        
+                        // Select2 handling
+                        if ($(this).hasClass('select2-hidden-accessible')) {
+                            $(this).next('.select2-container').addClass('is-invalid');
+                        }
+                        
+                        $(this).closest('div').append(
+                            '<div class="invalid-feedback client-feedback d-block">Trường này không được để trống.</div>'
+                        );
+                    }
+                });
+
+                if (!isValid) {
+                    e.preventDefault();
+                    // Scroll to first invalid field
+                    $('html, body').animate({
+                        scrollTop: $('.is-invalid').first().offset().top - 100
+                    }, 200);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

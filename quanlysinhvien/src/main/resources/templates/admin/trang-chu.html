@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang chủ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary: var(--uit-blue);
+            --primary-dark: var(--uit-blue-dark);
+            --primary-light: var(--uit-blue-light);
+            --bg: var(--uit-bg);
+        }
+        body { background-color: var(--bg); font-family: 'Be Vietnam Pro', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        /* Stat card hover */
+        .stat-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid rgba(79, 70, 229, 0.08) !important;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(79, 70, 229, 0.15) !important;
+        }
+
+        /* Highlight specific colors matching APEX */
+        .bg-primary-subtle {
+            background-color: var(--primary-light) !important;
+            color: var(--primary) !important;
+        }
+        .text-primary {
+            color: var(--primary) !important;
+        }
+        .btn-outline-primary {
+            border-color: var(--primary) !important;
+            color: var(--primary) !important;
+        }
+        .btn-outline-primary:hover {
+            background-color: var(--primary) !important;
+            color: white !important;
+        }
+
+        /* Bell animation */
+        .bell-btn.has-notif .bell-icon {
+            color: #f59e0b;
+            animation: bellShake 1.8s ease infinite;
+        }
+        @keyframes bellShake {
+            0%,100% { transform: rotate(0deg); }
+            10%      { transform: rotate(-18deg); }
+            20%      { transform: rotate(18deg); }
+            30%      { transform: rotate(-12deg); }
+            40%      { transform: rotate(12deg); }
+            50%      { transform: rotate(-6deg); }
+            60%      { transform: rotate(6deg); }
+            70%      { transform: rotate(0deg); }
+        }
+
+        /* Student code badge */
+        .sv-code {
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-family: 'Courier New', monospace;
+            background: var(--primary-light);
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: .8rem;
+        }
+        .reason-text {
+            max-width: 160px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(25, 135, 84, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(25, 135, 84, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(25, 135, 84, 0); }
+        }
+
+        /* Custom scrollbar for list containers */
+        .scroll-container::-webkit-scrollbar {
+            width: 5px;
+        }
+        .scroll-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .scroll-container::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+        .scroll-container::-webkit-scrollbar-thumb:hover {
+            background: #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+        <span class="fw-bold tracking-wider text-uppercase small">Apex Admin Portal</span>
+        <button class="mobile-toggle-btn">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+
+    <!-- �.��.��.��.� SIDEBAR �.��.��.��.� -->
+    <div th:replace="~{layout/header :: sidebar('tongquan')}"></div>
+
+    <!-- �.��.��.��.� MAIN CONTENT �.��.��.��.� -->
+    <div class="main-content">
+        <div class="container-fluid p-4">
+
+            <!-- �"?�"? Header row: Welcome + Bell nằm cùng hàng, không �'è nhau �"?�"? -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <!-- Trái: tiêu �'ề trang -->
+                <div>
+                    <h4 class="fw-bold mb-1">T�.ng quan</h4>
+                    <p class="mb-0 text-muted small">T�.ng quan về trường</p>
+                </div>
+
+                <!-- Phải: Welcome + Bell cùng m�Tt hàng flex -->
+                <div class="d-flex align-items-center gap-3">
+                    <div class="text-end">
+                        <p class="mb-0 text-muted small">Welcome,</p>
+                        <h5 class="mb-0 fw-bold" th:text="${tenNguoiDung}">Vũ Thành Luân</h5>
+                    </div>
+
+                    <!-- Bell button �?" Bootstrap-style, cùng hàng v�>i Welcome -->
+                    <button class="btn btn-light rounded-circle d-flex align-items-center justify-content-center position-relative shadow-sm bell-btn"
+                            style="width:44px; height:44px;"
+                            th:classappend="${not #lists.isEmpty(listYeuCau)} ? 'has-notif' : ''"
+                            data-bs-toggle="modal" data-bs-target="#modalQuenMK"
+                            title="Yêu cầu quên mật khẩu">
+                        <i class="fa-solid fa-bell bell-icon fs-5 text-secondary"></i>
+                        <span class="position-absolute top-0 end-0 badge rounded-pill bg-danger border border-2 border-white"
+                              style="font-size:.55rem; min-width:16px; padding:3px 5px;"
+                              th:if="${not #lists.isEmpty(listYeuCau)}"
+                              th:text="${#lists.size(listYeuCau)}">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- �"?�"? Stat cards �"?�"? -->
+            <div class="row g-3 mb-3">
+                <!-- Sinh viên -->
+                <div class="col-md-3">
+                    <div class="card stat-card border-0 shadow-sm p-3 rounded-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="d-flex align-items-center justify-content-center rounded-3 bg-primary bg-opacity-10 text-primary"
+                                 style="width:48px;height:48px;">
+                                <i class="fa-solid fa-user-graduate fs-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted fw-bold text-uppercase mb-0" style="font-size:.7rem;">Sinh viên</p>
+                                <h3 class="mb-0 fw-bold" th:text="${tongSinhVien}">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Giảng viên -->
+                <div class="col-md-3">
+                    <div class="card stat-card border-0 shadow-sm p-3 rounded-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="d-flex align-items-center justify-content-center rounded-3 bg-success bg-opacity-10 text-success"
+                                 style="width:48px;height:48px;">
+                                <i class="fa-solid fa-chalkboard-user fs-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted fw-bold text-uppercase mb-0" style="font-size:.7rem;">Giảng viên</p>
+                                <h3 class="mb-0 fw-bold" th:text="${tongGiangVien}">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- T�.ng khoa -->
+                <div class="col-md-3">
+                    <div class="card stat-card border-0 shadow-sm p-3 rounded-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="d-flex align-items-center justify-content-center rounded-3 bg-warning bg-opacity-10 text-warning"
+                                 style="width:48px;height:48px;">
+                                <i class="fa-solid fa-building-columns fs-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted fw-bold text-uppercase mb-0" style="font-size:.7rem;">T�.ng Khoa</p>
+                                <h3 class="mb-0 fw-bold" th:text="${tongkhoa}">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- L�>p hành chính -->
+                <div class="col-md-3">
+                    <div class="card stat-card border-0 shadow-sm p-3 rounded-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="d-flex align-items-center justify-content-center rounded-3 bg-info bg-opacity-10 text-info"
+                                 style="width:48px;height:48px;">
+                                <i class="fa-solid fa-users fs-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted fw-bold text-uppercase mb-0" style="font-size:.7rem;">L�>p Hành chính</p>
+                                <h3 class="mb-0 fw-bold" th:text="${tonglop}">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <!-- T�.ng học phần -->
+                <div class="col-md-3">
+                    <div class="card stat-card border-0 shadow-sm p-3 rounded-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="d-flex align-items-center justify-content-center rounded-3 bg-purple bg-opacity-10 text-purple"
+                                 style="width:48px;height:48px; background-color: rgba(102, 16, 242, 0.1); color: #6610f2;">
+                                <i class="fa-solid fa-book fs-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted fw-bold text-uppercase mb-0" style="font-size:.7rem;">T�.ng Học phần</p>
+                                <h3 class="mb-0 fw-bold" th:text="${tongHocPhan}">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- L�>p học phần �'ang m�Y -->
+                <div class="col-md-3">
+                    <div class="card stat-card border-0 shadow-sm p-3 rounded-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="d-flex align-items-center justify-content-center rounded-3 bg-teal bg-opacity-10 text-teal"
+                                 style="width:48px;height:48px; background-color: rgba(32, 201, 151, 0.1); color: #20c997;">
+                                <i class="fa-solid fa-layer-group fs-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted fw-bold text-uppercase mb-0" style="font-size:.7rem;">L�>p học phần m�Y</p>
+                                <h3 class="mb-0 fw-bold" th:text="${tongLopHP}">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Tỷ l�? t�'t nghi�?p -->
+                <div class="col-md-3">
+                    <div class="card stat-card border-0 shadow-sm p-3 rounded-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="d-flex align-items-center justify-content-center rounded-3 bg-success bg-opacity-10 text-success"
+                                 style="width:48px;height:48px;">
+                                <i class="fa-solid fa-graduation-cap fs-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted fw-bold text-uppercase mb-0" style="font-size:.7rem;">T�'t nghi�?p</p>
+                                <h3 class="mb-0 fw-bold" th:text="${tyLe} + '%'">0%</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Yêu cầu Quên mật khẩu -->
+                <div class="col-md-3">
+                    <div class="card stat-card border-0 shadow-sm p-3 rounded-3" 
+                         style="cursor: pointer;" data-bs-toggle="modal" data-bs-target="#modalQuenMK">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="d-flex align-items-center justify-content-center rounded-3 bg-danger bg-opacity-10 text-danger"
+                                 style="width:48px;height:48px;">
+                                <i class="fa-solid fa-key fs-5"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted fw-bold text-uppercase mb-0" style="font-size:.7rem;">Yêu cầu Quên MK</p>
+                                <h3 class="mb-0 fw-bold" th:text="${#lists.size(listYeuCau)}">0</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- �"?�"? Charts row �"?�"? -->
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm p-4 h-100 rounded-3">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h6 class="fw-bold mb-1 d-flex align-items-center gap-2" style="color: #1e293b; font-size: 1.05rem;">
+                                    <i class="fa-solid fa-chart-line" style="color: #6366f1;"></i>
+                                    Quy mô T�fng trư�Yng Sinh viên
+                                </h6>
+                                <p class="text-muted small mb-0" style="font-size: 0.78rem;">T�.ng s�' sinh viên tích lũy theo các tháng trong n�fm</p>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-sm dropdown-toggle fw-semibold border px-3 py-1.5" type="button" id="yearDropdown" data-bs-toggle="dropdown" aria-expanded="false"
+                                        style="border-radius: 20px; color: #6366f1; background: rgba(99, 102, 241, 0.06); border-color: rgba(99, 102, 241, 0.2); transition: all 0.2s;">
+                                    N�fm 2026
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="yearDropdown" style="border-radius: 12px; min-width: 120px;">
+                                    <li><a class="dropdown-item year-option active small py-2" href="#" data-year="2026" style="border-radius: 6px; margin: 2px 6px;">N�fm 2026</a></li>
+                                    <li><a class="dropdown-item year-option small py-2" href="#" data-year="2025" style="border-radius: 6px; margin: 2px 6px;">N�fm 2025</a></li>
+                                    <li><a class="dropdown-item year-option small py-2" href="#" data-year="2024" style="border-radius: 6px; margin: 2px 6px;">N�fm 2024</a></li>
+                                    <li><a class="dropdown-item year-option small py-2" href="#" data-year="2023" style="border-radius: 6px; margin: 2px 6px;">N�fm 2023</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div style="height:350px;">
+                            <canvas id="lineChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm p-4 h-100 rounded-3">
+                        <h5 class="fw-bold mb-1">Tỷ l�? theo khoa</h5>
+                        <p class="text-muted small mb-3">Phân b�. sinh viên dựa trên các khoa trực thu�Tc.</p>
+                        <div style="height: 200px; margin-bottom: 20px;">
+                            <canvas id="doughnutChart"></canvas>
+                        </div>
+                        <div class="table-responsive scroll-container" style="max-height: 195px; overflow-y: auto;">
+                            <table class="table table-hover align-middle border-0 mb-0">
+                                <thead class="table-light" style="position: sticky; top: 0; z-index: 2;">
+                                    <tr class="small text-muted">
+                                        <th>T�SN KHOA</th>
+                                        <th class="text-end">TỶ L�?</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="khoaTableBody">
+                                    <tr th:each="k : ${listKhoa}">
+                                        <td>
+                                            <span class="fw-medium text-dark" th:text="${k.tenKhoa}"></span>
+                                            <small class="text-muted d-block" th:text="${k.soSinhVien} + ' sinh viên'"></small>
+                                        </td>
+                                        <td class="text-end">
+                                            <span class="badge rounded-pill text-bg-primary"
+                                                  th:text="${k.phanTram} + '%'"></span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- �"?�"? Charts row 2 & News Feed �"?�"? -->
+            <div class="row g-4 mt-2 mb-4">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm p-4 h-100 rounded-3">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h6 class="fw-bold mb-1 d-flex align-items-center gap-2" style="color: #1e293b; font-size: 1.05rem;">
+                                    <i class="fa-solid fa-chart-column" style="color: #4f46e5;"></i>
+                                    Đi�fm trung bình theo khoa
+                                </h6>
+                                <p class="text-muted small mb-0" style="font-size: 0.78rem;">Đi�fm trung bình tích lũy h�? 10 của sinh viên các khoa</p>
+                            </div>
+                        </div>
+                        <div style="height:300px;">
+                            <canvas id="gpaChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm p-4 h-100 rounded-3">
+                        <h5 class="fw-bold mb-1 d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-bullhorn text-warning"></i> Thông báo m�>i
+                        </h5>
+                        <p class="text-muted small mb-3">Các thông báo m�>i nhất trên toàn trường</p>
+                        <div class="scroll-container" style="max-height: 300px; overflow-y: auto;">
+                            <div th:if="${#lists.isEmpty(listThongBao)}" class="text-center py-4 text-muted small">
+                                Không có thông báo nào m�>i.
+                            </div>
+                            <div th:each="tb : ${listThongBao}" class="border-bottom py-2.5 px-1">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="badge rounded-pill" 
+                                          th:classappend="${tb.loaiThongBao == 'HOC_PHI' ? 'text-bg-danger' : 
+                                                           tb.loaiThongBao == 'DIEM_SO' ? 'text-bg-success' : 
+                                                           tb.loaiThongBao == 'LICH_HOC' ? 'text-bg-info' : 'text-bg-secondary'}"
+                                          th:text="${tb.loaiThongBao}">H�? THỐNG</span>
+                                    <small class="text-muted" th:text="${#temporals.format(tb.ngayTao, 'dd/MM/yyyy')}"></small>
+                                </div>
+                                <h6 class="fw-bold mb-1 text-dark small" th:text="${tb.tieuDe}"></h6>
+                                <p class="text-muted mb-0 small" style="font-size: 0.8rem;" th:text="${tb.noiDung}"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- �"?�"? New row: Control Center + Recent Activity + Quick Actions �"?�"? -->
+            <div class="row g-4 mt-2 mb-4">
+                <!-- Control Center -->
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm p-4 rounded-3 h-100">
+                        <h5 class="fw-bold mb-3 d-flex align-items-center">
+                            <i class="fa-solid fa-server text-primary me-2"></i> Trạng thái H�? th�'ng
+                        </h5>
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3 border-light bg-transparent">
+                                <span class="text-muted small">Cơ s�Y dữ li�?u</span>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 d-flex align-items-center gap-1">
+                                    <span class="d-inline-block rounded-circle bg-success" style="width: 8px; height: 8px; animation: pulse 1.5s infinite;"></span> Hoạt �'�Tng
+                                </span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3 border-light bg-transparent">
+                                <span class="text-muted small">Tải CPU</span>
+                                <span class="fw-bold text-dark">12%</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3 border-light bg-transparent">
+                                <span class="text-muted small">B�T nh�> RAM</span>
+                                <span class="text-dark">485 MB / 2048 MB</span>
+                            </div>
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3 border-0 bg-transparent">
+                                <span class="text-muted small">Phiên truy cập</span>
+                                <span class="badge rounded-pill bg-primary px-3">124 active</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity Timeline -->
+                <div class="col-lg-5">
+                    <div class="card border-0 shadow-sm p-4 rounded-3 h-100">
+                        <h5 class="fw-bold mb-3 d-flex align-items-center">
+                            <i class="fa-solid fa-clock-rotate-left text-success me-2"></i> Hoạt �'�Tng Gần �'ây
+                        </h5>
+                        <div class="position-relative ps-2" style="max-height: 250px; overflow-y: auto;">
+                            <!-- Activity item 1 -->
+                            <div class="d-flex gap-3 mb-3 position-relative">
+                                <div class="text-success" style="width: 20px;"><i class="fa-solid fa-circle-check fs-6"></i></div>
+                                <div>
+                                    <span class="d-block small text-muted" style="font-size: 0.75rem;">10:45</span>
+                                    <span class="text-dark small fw-medium">Sinh viên gửi yêu cầu cấp lại mật khẩu.</span>
+                                </div>
+                            </div>
+                            <!-- Activity item 2 -->
+                            <div class="d-flex gap-3 mb-3 position-relative">
+                                <div class="text-primary" style="width: 20px;"><i class="fa-solid fa-key fs-6"></i></div>
+                                <div>
+                                    <span class="d-block small text-muted" style="font-size: 0.75rem;">10:30</span>
+                                    <span class="text-dark small fw-medium">Admin <strong><span th:text="${tenNguoiDung}"></span></strong> phê duy�?t cấp lại mật khẩu.</span>
+                                </div>
+                            </div>
+                            <!-- Activity item 3 -->
+                            <div class="d-flex gap-3 mb-3 position-relative">
+                                <div class="text-warning" style="width: 20px;"><i class="fa-solid fa-pen-to-square fs-6"></i></div>
+                                <div>
+                                    <span class="d-block small text-muted" style="font-size: 0.75rem;">09:15</span>
+                                    <span class="text-dark small fw-medium">Giảng viên cập nhật �'i�fm s�' cho l�>p học phần.</span>
+                                </div>
+                            </div>
+                            <!-- Activity item 4 -->
+                            <div class="d-flex gap-3 position-relative">
+                                <div class="text-info" style="width: 20px;"><i class="fa-solid fa-floppy-disk fs-6"></i></div>
+                                <div>
+                                    <span class="d-block small text-muted" style="font-size: 0.75rem;">08:00</span>
+                                    <span class="text-dark small fw-medium">H�? th�'ng hoàn tất sao lưu dữ li�?u tự �'�Tng hàng ngày.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions Grid -->
+                <div class="col-lg-3">
+                    <div class="card border-0 shadow-sm p-4 rounded-3 h-100">
+                        <h5 class="fw-bold mb-3 d-flex align-items-center">
+                            <i class="fa-solid fa-wand-magic-sparkles text-warning me-2"></i> L�'i tắt Nhanh
+                        </h5>
+                        <div class="d-grid gap-2">
+                            <a th:href="@{/admin/sinhvien/create}" class="btn btn-outline-primary text-start p-2 d-flex align-items-center gap-2" style="border-radius: 8px;">
+                                <i class="fa-solid fa-user-plus text-primary"></i> <span class="small fw-semibold">Thêm Sinh viên</span>
+                            </a>
+                            <a th:href="@{/admin/nhanvien/create}" class="btn btn-outline-success text-start p-2 d-flex align-items-center gap-2" style="border-radius: 8px;">
+                                <i class="fa-solid fa-user-tie text-success"></i> <span class="small fw-semibold">Thêm Giảng viên</span>
+                            </a>
+                            <a th:href="@{/admin/khoa/create}" class="btn btn-outline-warning text-start p-2 d-flex align-items-center gap-2" style="border-radius: 8px;">
+                                <i class="fa-solid fa-building-circle-plus text-warning"></i> <span class="small fw-semibold">Thêm Khoa</span>
+                            </a>
+                            <a th:href="@{/admin/nganh/create}" class="btn btn-outline-info text-start p-2 d-flex align-items-center gap-2" style="border-radius: 8px;">
+                                <i class="fa-solid fa-diagram-project text-info"></i> <span class="small fw-semibold">Thêm Ngành học</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- �.��.��.��.� MODAL �?" QU�SN MẬT KHẨU �.��.��.��.� -->
+    <div class="modal fade" id="modalQuenMK" tabindex="-1" aria-labelledby="modalQuenMKLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 overflow-hidden shadow-lg">
+
+                <!-- Header -->
+                <div class="modal-header border-0 text-white" style="background: linear-gradient(135deg,#1a252f,#2c3e50);">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="d-flex align-items-center justify-content-center rounded-3"
+                             style="width:38px;height:38px;background:rgba(245,158,11,.2);">
+                            <i class="fa-solid fa-key text-warning"></i>
+                        </div>
+                        <div>
+                            <h5 class="modal-title mb-0 text-white" id="modalQuenMKLabel">Yêu cầu quên mật khẩu</h5>
+                            <small class="text-white-50">
+                                Danh sách �'ang chờ xử lý:&nbsp;
+                                <span class="fw-bold text-warning" th:text="${#lists.size(listYeuCau)}">0</span>
+                            </small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <!-- Body -->
+                <div class="modal-body p-0">
+
+                    <!-- Flash: thành công -->
+                    <div th:if="${successMessage}"
+                         class="alert alert-success d-flex align-items-center gap-2 mx-3 mt-3 rounded-3" role="alert">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span th:text="${successMessage}"></span>
+                    </div>
+
+                    <!-- Flash: l�-i -->
+                    <div th:if="${errorMessage}"
+                         class="alert alert-danger d-flex align-items-center gap-2 mx-3 mt-3 rounded-3" role="alert">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span th:text="${errorMessage}"></span>
+                    </div>
+
+                    <!-- Empty state -->
+                    <div th:if="${#lists.isEmpty(listYeuCau)}"
+                         class="text-center text-muted py-5">
+                        <i class="fa-solid fa-check-circle fa-3x mb-3 text-secondary d-block"></i>
+                        <p class="fw-medium text-dark mb-1">Không có yêu cầu nào �'ang chờ</p>
+                        <small>Tất cả sinh viên �'ã �'ược xử lý.</small>
+                    </div>
+
+                    <!-- Table -->
+                    <div th:unless="${#lists.isEmpty(listYeuCau)}" class="table-responsive">
+                        <table class="table mb-0 align-middle">
+                            <thead class="table-light small text-uppercase text-muted">
+                                <tr>
+                                    <th class="ps-3" style="width:40px;">#</th>
+                                    <th>Mã SV</th>
+                                    <th>Email</th>
+                                    <th>Lý do</th>
+                                    <th>Thời gian</th>
+                                    <th style="width:110px;">Hành �'�Tng</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="yc, stat : ${listYeuCau}" class="border-bottom">
+                                    <td class="text-muted ps-3" th:text="${stat.index + 1}"></td>
+                                    <td><span class="sv-code" th:text="${yc.maSV}"></span></td>
+                                    <td><span class="small" th:text="${yc.email}"></span></td>
+                                    <td>
+                                        <span class="reason-text text-muted small"
+                                              th:text="${yc.lyDo}" th:title="${yc.lyDo}"></span>
+                                    </td>
+                                    <td>
+                                        <span class="small text-muted"
+                                              th:text="${#temporals.format(yc.thoiGianGui, 'dd/MM/yyyy HH:mm')}"></span>
+                                    </td>
+                                    <td>
+                                        <form th:action="@{/admin/trangchu/reset/{id}(id=${yc.id})}"
+                                              method="post"
+                                              onsubmit="return confirmReset(this)">
+                                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm rounded-2 fw-semibold">
+                                                <i class="fa-solid fa-rotate-left me-1"></i>Reset
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+                <!-- Footer -->
+                <div class="modal-footer bg-light border-top">
+                    <small class="text-muted me-auto">
+                        <i class="fa-solid fa-circle-info me-1"></i>
+                        H�? th�'ng sẽ tự �'�Tng sinh mật khẩu ngẫu nhiên m�>i và hi�fn th�< tại �'ây.
+                    </small>
+                    <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">Đóng</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- �.��.��.��.� SCRIPTS �.��.��.��.� -->
+    <script th:inline="javascript">
+        // Lấy dữ li�?u t�fng trư�Yng sinh viên từ Controller và vẽ bi�fu �'�" �'ường (12 tháng)
+        const rawData = /*[[${dataGrowth}]]*/ [];
+        const ctx = document.getElementById('lineChart').getContext('2d');
+        const monthsLabels = [
+            'Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6',
+            'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12'
+        ];
+
+        // Tạo dải màu gradient �'�. bóng cho bi�fu �'�" �'ường
+        const fillGradient = ctx.createLinearGradient(0, 0, 0, 320);
+        fillGradient.addColorStop(0, 'rgba(79, 70, 229, 0.35)');  // Apex Indigo nhạt phía trên
+        fillGradient.addColorStop(0.5, 'rgba(79, 70, 229, 0.12)');
+        fillGradient.addColorStop(1, 'rgba(79, 70, 229, 0.00)');   // Mờ dần xu�'ng �'áy
+
+        // Tạo dải màu gradient cho �'ường line chính
+        const strokeGradient = ctx.createLinearGradient(0, 0, 600, 0);
+        strokeGradient.addColorStop(0, '#4f46e5');  // Indigo
+        strokeGradient.addColorStop(1, '#312e81');  // Deep Indigo
+        
+        const growthChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: monthsLabels,
+                datasets: [{
+                    label: 'T�.ng sinh viên (2026)',
+                    data: rawData,
+                    borderColor: strokeGradient,
+                    borderWidth: 4,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: '#4f46e5',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 7,
+                    pointHoverBackgroundColor: '#4f46e5',
+                    pointHoverBorderColor: '#ffffff',
+                    pointHoverBorderWidth: 2.5,
+                    fill: true,
+                    backgroundColor: fillGradient,
+                    tension: 0.38
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                plugins: { 
+                    legend: { 
+                        display: true, 
+                        position: 'top',
+                        align: 'end',
+                        labels: {
+                            boxWidth: 8,
+                            boxHeight: 8,
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            font: {
+                                size: 12,
+                                weight: '600',
+                                family: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif"
+                            }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 23, 42, 0.95)', // Slate dark theme tooltip
+                        titleFont: { size: 13, weight: '700' },
+                        bodyFont: { size: 13 },
+                        padding: 10,
+                        cornerRadius: 8,
+                        displayColors: true,
+                        usePointStyle: true,
+                        boxWidth: 6,
+                        boxHeight: 6
+                    }
+                },
+                scales: {
+                    y: { 
+                        beginAtZero: true, 
+                        grid: { 
+                            color: 'rgba(241, 245, 249, 0.8)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: '#94a3b8',
+                            font: { size: 11 },
+                            stepSize: 1
+                        }
+                    },
+                    x: { 
+                        grid: { display: false },
+                        ticks: {
+                            color: '#94a3b8',
+                            font: { size: 11 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Hàm tải dữ li�?u t�fng trư�Yng theo n�fm qua AJAX và vẽ lại bi�fu �'�"
+        function loadChartData(year) {
+            fetch('/api/admin/student-growth?year=' + year)
+                .then(response => {
+                    if (!response.ok) throw new Error('Không th�f tải dữ li�?u');
+                    return response.json();
+                })
+                .then(data => {
+                    growthChart.data.datasets[0].data = data;
+                    growthChart.data.datasets[0].label = 'T�.ng sinh viên (' + year + ')';
+                    growthChart.update();
+                })
+                .catch(err => console.error("Error loading chart data:", err));
+        }
+
+        // Lắng nghe sự ki�?n click chọn n�fm từ dropdown
+        document.querySelectorAll('.year-option').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                // Bỏ active của các phần tử khác, active phần tử hi�?n tại
+                document.querySelectorAll('.year-option').forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+                
+                const selectedYear = this.getAttribute('data-year');
+                document.getElementById('yearDropdown').textContent = 'N�fm ' + selectedYear;
+                
+                loadChartData(selectedYear);
+            });
+        });
+
+        // Lấy danh sách tỷ l�? các khoa �'�f vẽ bi�fu �'�" tròn (Doughnut Chart)
+        const listKhoa = /*[[${listKhoa}]]*/ [];
+        const labelsKhoa = listKhoa.map(k => k.tenKhoa);
+        const dataKhoa = listKhoa.map(k => k.soSinhVien);
+        
+        const ctx2 = document.getElementById('doughnutChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: labelsKhoa,
+                datasets: [{
+                    data: dataKhoa,
+                    backgroundColor: [
+                        '#0d6efd', '#198754', '#ffc107', '#0dcaf0', '#6610f2', 
+                        '#d63384', '#fd7e14', '#20c997', '#adb5bd'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            boxWidth: 12,
+                            font: { size: 10 }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Lấy danh sách �'i�fm trung bình GPA các khoa �'�f vẽ bi�fu �'�" c�Tt (Bar Chart)
+        const listGPA = /*[[${listGPA}]]*/ [];
+        const labelsGPA = listGPA.map(g => g.tenKhoa);
+        const dataGPA = listGPA.map(g => g.gpaTrungBinh);
+
+        const ctxGPA = document.getElementById('gpaChart').getContext('2d');
+        new Chart(ctxGPA, {
+            type: 'bar',
+            data: {
+                labels: labelsGPA,
+                datasets: [{
+                    label: 'GPA trung bình',
+                    data: dataGPA,
+                    backgroundColor: 'rgba(79, 70, 229, 0.7)',
+                    borderColor: '#4f46e5',
+                    borderWidth: 1.5,
+                    borderRadius: 6,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                        cornerRadius: 8
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 10,
+                        ticks: { stepSize: 1, color: '#94a3b8' },
+                        grid: { color: 'rgba(241, 245, 249, 0.8)', drawBorder: false }
+                    },
+                    x: {
+                        ticks: { color: '#94a3b8' },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        /*[# th:if="${successMessage} or ${errorMessage}"]*/
+        document.addEventListener('DOMContentLoaded', function () {
+            new bootstrap.Modal(document.getElementById('modalQuenMK')).show();
+        });
+        /*[/]*/
+    </script>
+
+    <script>
+        // Hi�fn th�< h�Tp thoại xác nhận khi Admin bấm duy�?t yêu cầu cấp lại mật khẩu
+        function confirmReset(form) {
+            var maSV = form.closest('tr')?.querySelector('.sv-code')?.textContent.trim() ?? '';
+            return confirm('Xác nhận cấp lại mật khẩu ngẫu nhiên cho sinh viên ' + maSV + '?\nHành �'�Tng này không th�f hoàn tác!');
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

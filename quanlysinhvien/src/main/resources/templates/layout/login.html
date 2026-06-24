@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập hệ thống - Apex University</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #3730a3;
+            --primary-light: rgba(79, 70, 229, 0.05);
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --card-border: rgba(255, 255, 255, 0.6);
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --input-bg: rgba(255, 255, 255, 0.85);
+            --input-border: #cbd5e1;
+            --input-focus-border: #4f46e5;
+            --glow-color: rgba(79, 70, 229, 0.15);
+        }
+
+        body {
+            background-color: #f1f5f9;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.18) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(236, 72, 153, 0.12) 0px, transparent 50%),
+                radial-gradient(at 50% 50%, rgba(59, 130, 246, 0.1) 0px, transparent 50%);
+            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Floating glass blobs - colorful and bright */
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.65;
+            animation: float 25s infinite alternate ease-in-out;
+        }
+        .blob-1 {
+            width: 400px;
+            height: 400px;
+            background: linear-gradient(180deg, rgba(99, 102, 241, 0.3) 0%, rgba(129, 140, 248, 0.3) 100%);
+            top: -10%;
+            left: 5%;
+        }
+        .blob-2 {
+            width: 450px;
+            height: 450px;
+            background: linear-gradient(180deg, rgba(236, 72, 153, 0.2) 0%, rgba(244, 114, 182, 0.2) 100%);
+            bottom: -10%;
+            right: 5%;
+            animation-delay: -5s;
+        }
+        .blob-3 {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.25) 0%, rgba(14, 165, 233, 0.25) 100%);
+            top: 35%;
+            left: 70%;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -40px) scale(1.05); }
+            66% { transform: translate(-20px, 20px) scale(0.98); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+
+        .login-container {
+            width: 100%;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-card {
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            background: var(--card-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            box-shadow: 
+                0 20px 40px rgba(15, 23, 42, 0.05),
+                0 1px 3px rgba(15, 23, 42, 0.02),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            max-width: 460px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-card:hover {
+            box-shadow: 
+                0 30px 60px rgba(79, 70, 229, 0.12),
+                0 20px 40px rgba(15, 23, 42, 0.05);
+            border-color: rgba(79, 70, 229, 0.25);
+            transform: translateY(-4px);
+        }
+
+        .brand-title {
+            color: #1e1b4b;
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        .brand-subtitle {
+            color: #4f46e5;
+            font-size: 0.825rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 1rem;
+        }
+
+        .security-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #16a34a;
+            font-size: 0.725rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 4px rgba(22, 163, 74, 0.03);
+        }
+
+        .logo-img {
+            height: 135px;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 20px rgba(79, 70, 229, 0.08));
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .logo-img:hover {
+            transform: scale(1.08) rotate(-1deg);
+            filter: drop-shadow(0 15px 30px rgba(79, 70, 229, 0.15));
+        }
+
+        /* Form Controls with Icons */
+        .form-floating-with-icon {
+            position: relative;
+        }
+
+        .form-floating-with-icon .form-control {
+            padding-left: 48px !important;
+            background-color: var(--input-bg) !important;
+            border: 1.5px solid var(--input-border) !important;
+            color: var(--text-primary) !important;
+            border-radius: 16px;
+            height: 60px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .form-floating-with-icon .form-control:focus {
+            border-color: var(--input-focus-border) !important;
+            box-shadow: 0 0 0 4px var(--glow-color) !important;
+            background-color: #ffffff !important;
+        }
+
+        .form-floating-with-icon label {
+            padding-left: 48px !important;
+            color: var(--text-secondary) !important;
+            transition: all 0.3s ease;
+        }
+
+        .form-floating-with-icon .form-control:focus ~ label,
+        .form-floating-with-icon .form-control:not(:placeholder-shown) ~ label {
+            transform: scale(0.85) translateY(-0.85rem) translateX(0.15rem) !important;
+            color: var(--primary) !important;
+        }
+
+        .form-floating-with-icon .input-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+            z-index: 5;
+            pointer-events: none;
+            transition: color 0.3s ease;
+        }
+
+        .form-floating-with-icon:focus-within .input-icon {
+            color: var(--primary);
+        }
+
+        .btn-toggle-password {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            z-index: 5;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.3s ease;
+        }
+
+        .btn-toggle-password:hover {
+            color: var(--text-primary);
+        }
+
+        /* Checkbox & Links */
+        .form-check-input {
+            background-color: var(--input-bg);
+            border-color: #cbd5e1;
+            cursor: pointer;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .form-check-label {
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .forgot-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .forgot-link:hover {
+            color: var(--primary-hover);
+            text-shadow: 0 0 8px rgba(79, 70, 229, 0.2);
+        }
+
+        /* Button */
+        .btn-login {
+            background: linear-gradient(135deg, #4f46e5 0%, #312e81 100%);
+            border: none;
+            color: #ffffff;
+            font-weight: 700;
+            padding: 14px;
+            border-radius: 16px !important;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.25);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-login:hover {
+            background: linear-gradient(135deg, #3730a3 0%, #1e1b4b 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.35);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        /* Alerts Styling */
+        .alert {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 16px;
+            color: var(--text-primary);
+            padding: 14px 18px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .alert-danger {
+            border-left: 4px solid #ef4444;
+            color: #b91c1c;
+        }
+
+        .alert-success {
+            border-left: 4px solid #10b981;
+            color: #065f46;
+        }
+
+        .alert .btn-close {
+            margin-left: auto;
+            background-size: 0.8em;
+            opacity: 0.5;
+            padding: 1.25rem;
+        }
+
+        .alert .btn-close:hover {
+            opacity: 0.8;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Modal Custom Style - Light Theme */
+        .modal-content {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.5) !important;
+            border-radius: 28px !important;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.15) !important;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+            padding: 1.5rem 1.75rem 1.25rem 1.75rem !important;
+        }
+
+        .modal-title {
+            color: #1e1b4b;
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        .modal-body {
+            padding: 1.75rem !important;
+        }
+
+        .modal-body p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .modal-body .form-label {
+            color: #1e293b;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Modal custom input groups */
+        .modal-body .input-group {
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .modal-body .input-group-text {
+            background-color: rgba(0, 0, 0, 0.02) !important;
+            border: 1.5px solid #cbd5e1 !important;
+            border-right: none !important;
+            color: var(--text-secondary);
+            padding-left: 16px;
+            padding-right: 12px;
+        }
+
+        .modal-body .form-control {
+            background-color: #ffffff !important;
+            border: 1.5px solid #cbd5e1 !important;
+            border-left: none !important;
+            color: var(--text-primary) !important;
+            border-radius: 0 14px 14px 0;
+            height: 52px;
+            padding-left: 0;
+            transition: all 0.3s ease;
+        }
+
+        .modal-body .form-control:focus {
+            box-shadow: none !important;
+        }
+
+        .modal-body .input-group:focus-within {
+            box-shadow: 0 0 0 4px var(--glow-color);
+        }
+
+        .modal-body .input-group:focus-within .input-group-text,
+        .modal-body .input-group:focus-within .form-control {
+            border-color: var(--primary) !important;
+            color: var(--primary) !important;
+        }
+
+        .btn-cancel {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            border-radius: 14px !important;
+            padding: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-cancel:hover {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .btn-submit-modal {
+            background: linear-gradient(135deg, #4f46e5 0%, #312e81 100%);
+            border: none;
+            color: #ffffff;
+            border-radius: 14px !important;
+            padding: 12px;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit-modal:hover {
+            background: linear-gradient(135deg, #3730a3 0%, #1e1b4b 100%);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3);
+            transform: translateY(-1px);
+        }
+
+        /* Support links */
+        .support-links {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            font-size: 0.775rem;
+            margin-top: 1.25rem;
+            color: var(--text-secondary);
+        }
+
+        .support-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        .support-link:hover {
+            color: var(--primary-hover);
+            text-decoration: underline !important;
+        }
+
+        .login-footer {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Floating Blobs Background -->
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<div class="login-container">
+    <div class="card login-card">
+        <div class="card-body p-4 p-md-5">
+
+            <!-- LOGO -->
+            <div class="text-center mb-4">
+                <a href="#">
+                    <img th:src="@{/img/apex_logo.png}"
+                         src="/img/apex_logo.png"
+                         alt="Logo Apex"
+                         class="logo-img">
+                </a>
+            </div>
+
+            <div class="text-center">
+                <h5 class="brand-title text-uppercase">
+                    Trường Đại học Apex
+                </h5>
+                <p class="brand-subtitle">
+                    Hệ thống Quản lý Đào tạo
+                </p>
+                <div class="security-badge">
+                    <i class="fas fa-shield-alt"></i> Kết nối an toàn SSL 256-bit
+                </div>
+            </div>
+
+            <!-- Thông báo lỗi đăng nhập -->
+            <div th:if="${param.error}"
+                 class="alert alert-danger alert-dismissible fade show">
+                <i class="fas fa-exclamation-circle fs-5"></i>
+                <div>Email hoặc mật khẩu không đúng!</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- Thông báo logout -->
+            <div th:if="${param.logout}"
+                 class="alert alert-success alert-dismissible fade show">
+                <i class="fas fa-check-circle fs-5"></i>
+                <div>Đăng xuất thành công!</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- Thông báo gửi yêu cầu quên MK thành công -->
+            <div th:if="${quenMKSuccess}"
+                 class="alert alert-success alert-dismissible fade show">
+                <i class="fas fa-check-circle fs-5"></i>
+                <div>Yêu cầu đã gửi! Vui lòng check email (hoặc console log).</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- Thông báo lỗi quên MK -->
+            <div th:if="${quenMKError}"
+                 class="alert alert-danger alert-dismissible fade show">
+                <i class="fas fa-exclamation-circle fs-5"></i>
+                <div th:text="${quenMKError}"></div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+
+            <!-- FORM ĐĂNG NHẬP -->
+            <form th:action="@{/login}" method="post">
+
+                <div class="form-floating-with-icon form-floating mb-3">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input type="email" id="emailInput" name="username"
+                           class="form-control fw-medium"
+                           placeholder="name@example.com" required>
+                    <label for="emailInput">Email tài khoản</label>
+                </div>
+
+                <div class="form-floating-with-icon form-floating mb-3">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input type="password" id="passwordInput" name="password"
+                           class="form-control fw-medium"
+                           placeholder="Mật khẩu" required>
+                    <label for="passwordInput">Mật khẩu</label>
+                    <button type="button" class="btn-toggle-password" id="togglePasswordBtn">
+                        <i class="fas fa-eye-slash"></i>
+                    </button>
+                </div>
+
+                <!-- Ghi nhớ & Quên mật khẩu -->
+                <div class="d-flex justify-content-between align-items-center mb-4 small fw-medium">
+                    <div class="form-check">
+                        <input class="form-check-input shadow-sm" type="checkbox" id="rememberMe">
+                        <label class="form-check-label text-secondary" for="rememberMe">
+                            Ghi nhớ tài khoản
+                        </label>
+                    </div>
+                    <!-- MỞ MODAL KHI BẤM QUÊN MK -->
+                    <a href="#" class="forgot-link"
+                       data-bs-toggle="modal" data-bs-target="#modalQuenMK">
+                        <i class="fas fa-key me-1"></i>Quên mật khẩu?
+                    </a>
+                </div>
+
+                <button type="submit" class="btn w-100 fw-bold py-2.5 btn-login">
+                    ĐĂNG NHẬP <i class="fas fa-sign-in-alt ms-1"></i>
+                </button>
+            </form>
+
+            <div class="support-links">
+                <a href="#" class="support-link"><i class="fas fa-book me-1"></i>Hướng dẫn</a>
+                <span>&bull;</span>
+                <a href="mailto:support@apex.edu.vn" class="support-link"><i class="fas fa-headset me-1"></i>Hỗ trợ kỹ thuật</a>
+            </div>
+
+            <div class="login-footer">
+                &copy; 2026 Hệ thống Đào tạo & Quản lý Sinh viên APEX
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL QUÊN MẬT KHẨU                                         -->
+<!-- ============================================================ -->
+<div class="modal fade" id="modalQuenMK" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+
+            <div class="modal-header border-0 pb-3 px-4 pt-4">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center rounded-3"
+                         style="width: 38px; height: 38px; background: rgba(79, 70, 229, 0.1);">
+                        <i class="fas fa-key text-warning"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title fw-bold mb-0">Khôi phục mật khẩu</h5>
+                        <small class="text-secondary">Hệ thống sẽ gửi yêu cầu đặt lại mật khẩu</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body px-4 pb-4 pt-3">
+                <p class="text-muted small mb-4">
+                    Vui lòng cung cấp mã số sinh viên và email đã đăng ký. Quản trị viên sẽ phê duyệt yêu cầu cấp lại mật khẩu của bạn.
+                </p>
+                <form th:action="@{/forgot-password}" method="post">
+
+                    <!-- Mã sinh viên -->
+                    <div class="mb-3">
+                        <label class="form-label">Mã Sinh Viên <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-id-card"></i>
+                            </span>
+                            <input type="text" name="maSV"
+                                   class="form-control"
+                                   placeholder="VD: SV032" required>
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-4">
+                        <label class="form-label">Email sinh viên <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-envelope"></i>
+                            </span>
+                            <input type="email" name="email"
+                                   class="form-control"
+                                   placeholder="example@apex.edu.vn" required>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-cancel w-50" data-bs-dismiss="modal">
+                            <i class="fas fa-times me-1"></i>Hủy
+                        </button>
+                        <button type="submit" class="btn btn-submit-modal w-50">
+                            <i class="fas fa-paper-plane me-1"></i>Khôi phục
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Tự mở lại modal nếu có lỗi quên MK -->
+<script th:if="${quenMKError}">
+    document.addEventListener('DOMContentLoaded', function () {
+        new bootstrap.Modal(document.getElementById('modalQuenMK')).show();
+    });
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const togglePasswordBtn = document.getElementById('togglePasswordBtn');
+        const passwordInput = document.getElementById('passwordInput');
+        
+        if (togglePasswordBtn && passwordInput) {
+            togglePasswordBtn.addEventListener('click', function () {
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                
+                const icon = togglePasswordBtn.querySelector('i');
+                if (type === 'text') {
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                } else {
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                }
+            });
+        }
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

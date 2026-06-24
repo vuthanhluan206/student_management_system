@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tài chính - Học phí sinh viên</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .payment-card { transition: all 0.3s; }
+        .payment-card:hover { transform: translateY(-3px); }
+    </style>
+</head>
+<body>
+<div class="position-fixed top-0 start-0 vh-100 shadow-lg"
+     style="width: 260px; z-index: 1030; background-color: #1a252f;">
+    <div th:replace="~{layout/sidebar :: sidebar('taichinh')}"></div>
+</div>
+
+<div style="margin-left: 260px; min-height: 100vh;">
+    <div class="container-fluid p-4">
+
+        <!-- TI�SU Đ�? -->
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-2"
+             style="border-color: #00509e !important;">
+            <div>
+                <h2 class="fw-bold text-dark mb-1">Tra cứu học phí</h2>
+                <p class="text-muted mb-0 small">
+                    Học kỳ <span th:text="${hocKyChon}">1</span> -
+                    N�fm học <span th:text="${namHocChon}">2025-2026</span>
+                </p>
+            </div>
+            <button type="button"
+                    class="btn shadow-sm d-flex align-items-center px-4 py-2 rounded-3 text-white fw-bold"
+                    style="background-color: #00509e;"
+                    data-bs-toggle="modal" data-bs-target="#paymentInputModal">
+                <i class="fas fa-wallet me-2"></i> N�Tp học phí trực tuyến
+            </button>
+        </div>
+
+        <!-- TH�"NG BÁO -->
+        <div th:if="${successMsg}" class="alert alert-success alert-dismissible fade show rounded-3" role="alert">
+            <i class="fas fa-check-circle me-2"></i> <span th:text="${successMsg}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${errorMsg}" class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i> <span th:text="${errorMsg}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- B�~ L�OC H�OC KỲ -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-3 d-flex flex-column flex-md-row justify-content-between align-items-center">
+                <h6 class="fw-bold mb-3 mb-md-0" style="color: #00509e;">
+                    <i class="fas fa-filter me-2"></i> Lọc theo học kỳ
+                </h6>
+                <form method="get" th:action="@{/sinhvien/taichinh}" class="d-flex align-items-center gap-2">
+                    <select class="form-select shadow-none" style="min-width: 200px;" name="hocKy" onchange="this.form.submit()">
+                        <option value="1" th:selected="${hocKyChon == 1}">Học kỳ 1 (2025-2026)</option>
+                        <option value="2" th:selected="${hocKyChon == 2}">Học kỳ 2 (2025-2026)</option>
+                    </select>
+                    <input type="hidden" name="namHoc" value="2025-2026">
+                </form>
+            </div>
+        </div>
+
+        <!-- THỐNG K�S TO�?N KH�"A -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 h-100 p-3 payment-card">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="rounded-circle d-flex justify-content-center align-items-center me-3"
+                             style="width:50px;height:50px;background-color:rgba(0,80,158,0.1);">
+                            <i class="fas fa-file-invoice-dollar fs-4" style="color:#00509e;"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small fw-medium mb-1">T�.ng học phí toàn khóa</div>
+                            <h4 class="fw-bold mb-0 text-dark">
+                                <span th:text="${#numbers.formatInteger(tongHocPhi, 0, 'COMMA')}">0</span>
+                                <span class="fs-6 fw-normal text-muted">VNĐ</span>
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 h-100 p-3 payment-card">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="rounded-circle d-flex justify-content-center align-items-center me-3 bg-success bg-opacity-10"
+                             style="width:50px;height:50px;">
+                            <i class="fas fa-check-circle fs-4 text-success"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small fw-medium mb-1">T�.ng tiền �'ã n�Tp</div>
+                            <h4 class="fw-bold mb-0 text-success">
+                                <span th:text="${#numbers.formatInteger(hocPhiDaDong, 0, 'COMMA')}">0</span>
+                                <span class="fs-6 fw-normal text-muted">VNĐ</span>
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 h-100 p-3 border-start border-4 border-danger payment-card">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="rounded-circle d-flex justify-content-center align-items-center me-3 bg-danger bg-opacity-10"
+                             style="width:50px;height:50px;">
+                            <i class="fas fa-exclamation-circle fs-4 text-danger"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted small fw-medium mb-1">Dư nợ học phí hi�?n tại</div>
+                            <h4 class="fw-bold mb-0 text-danger">
+                                <span th:text="${#numbers.formatInteger(hocPhiConNo, 0, 'COMMA')}">0</span>
+                                <span class="fs-6 fw-normal text-muted">VNĐ</span>
+                            </h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BẢNG CHI TIẾT KỲ CH�ON -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="card-header bg-white p-4 border-bottom">
+                <h5 class="fw-bold mb-0" style="color: #00509e;">
+                    <i class="fas fa-list me-2"></i> Chi tiết học phí �'�fng ký trong Học kỳ <span th:text="${hocKyChon}"></span>
+                </h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead style="background-color: #f8f9fa; color: #1a252f;">
+                        <tr>
+                            <th class="py-3 px-4 fw-bold">Mã L�>p HP</th>
+                            <th class="py-3 fw-bold">Môn học</th>
+                            <th class="py-3 fw-bold text-center">S�' TC</th>
+                            <th class="py-3 fw-bold text-end">Đơn giá (VNĐ/TC)</th>
+                            <th class="py-3 fw-bold text-end">Thành tiền (VNĐ)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${chiTiet}">
+                            <td class="px-4 fw-medium text-dark" th:text="${item.kq.lopHocPhan.maLopHP}">LHP_XX</td>
+                            <td>
+                                <div class="fw-bold text-dark" th:text="${item.kq.lopHocPhan.hocPhan.tenHocPhan}">Tên môn</div>
+                                <div class="text-muted small">
+                                    Thứ <span th:text="${item.kq.lopHocPhan.thuTrongTuan}">2</span>
+                                    (Ca <span th:text="${item.kq.lopHocPhan.caHoc}">1</span>) |
+                                    Phòng: <span th:text="${item.kq.lopHocPhan.phongHoc}">-</span>
+                                </div>
+                            </td>
+                            <td class="text-center" th:text="${item.soTinChi}">3</td>
+                            <td class="text-end text-muted" th:text="${#numbers.formatInteger(item.donGia, 0, 'COMMA')}">0</td>
+                            <td class="text-end fw-bold text-dark" th:text="${#numbers.formatInteger(item.thanhTien, 0, 'COMMA')}">0</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(chiTiet)}">
+                            <td colspan="5" class="text-center text-muted py-4">
+                                <i class="fas fa-inbox me-2"></i> Không có dữ li�?u học kỳ này
+                            </td>
+                        </tr>
+                        <tr th:if="${!#lists.isEmpty(chiTiet)}" style="background-color: #f0f4ff; border-top: 2px solid #00509e;">
+                            <td colspan="4" class="px-4 fw-bold text-end" style="color: #00509e;">Học phí học kỳ này:</td>
+                            <td class="fw-bold text-end" style="color: #00509e;">
+                                <span th:text="${#numbers.formatInteger(hocPhiHocKy, 0, 'COMMA')}">0</span> VNĐ
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- L�SCH SỬ THANH TOÁN -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="card-header bg-white p-4 border-bottom">
+                <h5 class="fw-bold mb-0" style="color: #00509e;">
+                    <i class="fas fa-history me-2"></i> L�<ch sử �'óng học phí
+                </h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead style="background-color: #f8f9fa; color: #1a252f;">
+                        <tr>
+                            <th class="py-3 px-4 fw-bold">Mã giao d�<ch</th>
+                            <th class="py-3 fw-bold">Ngày �'óng</th>
+                            <th class="py-3 fw-bold text-end">S�' tiền n�Tp</th>
+                            <th class="py-3 fw-bold text-center">Phương thức</th>
+                            <th class="py-3 fw-bold text-center">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="tx : ${lichSuGiaoDich}">
+                            <td class="px-4 fw-bold text-dark" th:text="${tx.maGiaoDich}">GD0001</td>
+                            <td th:text="${#temporals.format(tx.ngayGiaoDich, 'dd/MM/yyyy HH:mm')}">23/06/2026</td>
+                            <td class="text-end fw-semibold" th:text="${#numbers.formatInteger(tx.soTienNop, 0, 'COMMA')} + ' VNĐ'">0 VNĐ</td>
+                            <td class="text-center"><span class="badge bg-secondary px-3 py-2" th:text="${tx.phuongThuc}">VIETQR</span></td>
+                            <td class="text-center">
+                                <span th:if="${tx.trangThai == 'THANH_CONG'}" class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">Thành công</span>
+                                <span th:if="${tx.trangThai == 'CHO_DUYET'}" class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2">Chờ duy�?t</span>
+                                <span th:if="${tx.trangThai == 'THAT_BAI'}" class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2">Thất bại</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(lichSuGiaoDich)}">
+                            <td colspan="5" class="text-center text-muted py-4">
+                                <i class="fas fa-inbox me-2"></i> Chưa có l�<ch sử giao d�<ch thanh toán.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- DIALOG NHẬP SỐ TI�?N THANH TOÁN -->
+        <div class="modal fade" id="paymentInputModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4">
+                    <div class="modal-header border-0 pb-0 px-4 pt-4">
+                        <h5 class="modal-title fw-bold text-dark"><i class="fas fa-wallet text-primary me-2"></i>Nhập s�' tiền n�Tp</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form th:action="@{/sinhvien/taichinh/thanhtoan}" method="post">
+                        <div class="modal-body p-4">
+                            <p class="text-muted small">Hãy nhập s�' tiền bạn mu�'n �'óng. T�'i �'a: <strong class="text-danger" th:text="${#numbers.formatInteger(hocPhiConNo, 0, 'COMMA')} + ' VNĐ'">0 VNĐ</strong></p>
+                            <div class="input-group input-group-lg mb-3">
+                                <input type="number" name="soTien" class="form-control fw-bold text-center" 
+                                       th:max="${hocPhiConNo}" min="50000" step="1000" 
+                                       th:value="${#numbers.formatDecimal(hocPhiConNo, 0, 0)}" required>
+                                <span class="input-group-text bg-light text-dark fw-bold">VNĐ</span>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 pt-0">
+                            <button type="button" class="btn btn-light px-4 rounded-3 border" data-bs-dismiss="modal">Hủy</button>
+                            <button type="submit" class="btn btn-primary px-4 rounded-3 fw-bold" style="background-color:#00509e;">Tạo mã QR <i class="fas fa-arrow-right ms-1"></i></button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL HI�,N TH�S VIETQR DỰA TR�SN SỐ TI�?N -->
+        <div th:if="${showQR}" class="modal fade" id="qrPaymentModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="modal-header text-white px-4 py-3" style="background-color: #00509e;">
+                        <h5 class="modal-title fw-bold">
+                            <i class="fas fa-qrcode me-2"></i> Quét mã VietQR thanh toán
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4 text-center bg-light">
+                        <h6 class="text-danger fw-bold mb-1">S�' tiền thanh toán:</h6>
+                        <h2 class="fw-bolder text-dark mb-4">
+                            <span th:text="${#numbers.formatInteger(soTienThanhToan, 0, 'COMMA')}">0</span> VNĐ
+                        </h2>
+                        <div class="bg-white p-3 rounded-4 shadow-sm d-inline-block border mb-4">
+                            <!-- Sinh mã VietQR �'�Tng từ MB Bank -->
+                            <img th:src="'https://img.vietqr.io/image/MB-4404032006-compact.png?amount=' + ${#numbers.formatDecimal(soTienThanhToan, 0, 0)} + '&addInfo=' + ${showQR} + '&accountName=VU%20THANH%20LUAN'" 
+                                 alt="Mã QR Thanh Toán" class="img-fluid rounded-3" style="max-width: 250px;">
+                            <p class="small text-muted mt-3 mb-0">
+                                <i class="fas fa-mobile-alt me-1"></i> Quét mã bằng ứng dụng Ngân hàng (VietQR)
+                            </p>
+                        </div>
+                        <div class="text-start bg-white p-3 rounded-3 border mb-3">
+                            <div class="small mb-1"><strong>N�Ti dung CK:</strong> <code class="text-danger fs-6" th:text="${showQR}">HPXXXXXX</code></div>
+                            <div class="small text-muted">H�? th�'ng nhận dạng giao d�<ch qua mã giao d�<ch này.</div>
+                        </div>
+
+                        <!-- Giả lập xác nhận thanh toán thành công (dành cho Demo) -->
+                        <form th:action="@{/sinhvien/taichinh/xacnhan}" method="post">
+                            <input type="hidden" name="maGiaoDich" th:value="${showQR}">
+                            <button type="submit" class="btn btn-success w-100 py-2.5 rounded-3 fw-bold shadow-sm">
+                                <i class="fas fa-check-circle me-1"></i> Giả lập thanh toán thành công (Demo)
+                            </button>
+                        </form>
+                    </div>
+                    <div class="modal-footer bg-white px-4 py-2 justify-content-center">
+                        <p class="small text-muted mb-0">
+                            <i class="fas fa-info-circle me-1 text-primary"></i> MB Bank (Quân Đ�Ti) - S�' TK: 4404032006 - Tên TK: VU THANH LUAN
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="/js/pagination.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:if="${showQR}">
+    document.addEventListener('DOMContentLoaded', function () {
+        var qrModal = new bootstrap.Modal(document.getElementById('qrPaymentModal'));
+        qrModal.show();
+    });
+</script>
+</body>
+</html>

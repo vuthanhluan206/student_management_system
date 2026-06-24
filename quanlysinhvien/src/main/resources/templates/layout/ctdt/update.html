@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cập Nhật CTĐT</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style> body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; } </style>
+</head>
+<body>
+    <div class="position-fixed top-0 start-0 vh-100 shadow-lg" style="width: 260px; z-index: 1030; background-color: #1a252f;">
+        <div th:replace="~{layout/header :: sidebar('tongquan')}"></div>
+    </div>
+
+    <div style="margin-left: 260px; min-height: 100vh;">
+        <div class="container-fluid p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Cập Nhật CTĐT</h4>
+                    <p class="text-muted small mb-0">Chỉnh sửa thông tin chương trình đào tạo</p>
+                </div>
+                <a th:href="@{/admin/ctdt}" class="btn btn-light border shadow-sm">
+                    <i class="fa-solid fa-arrow-left me-2"></i>Quay lại danh sách
+                </a>
+            </div>
+
+            <div class="card border-0 shadow-sm" style="border-radius: 15px; overflow: hidden;">
+                <div class="card-header bg-white border-0 py-3 border-bottom">
+                    <h6 class="fw-bold mb-0 text-primary">
+                        <i class="fa-solid fa-pen-to-square me-2"></i>Chỉnh sửa hồ sơ CTĐT
+                    </h6>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form th:action="@{/admin/ctdt/update}" th:object="${ctdt}" method="post">
+
+                        <!-- Giữ ID -->
+                        <input type="hidden" th:field="*{id}">
+
+                        <div class="row g-4">
+
+                            <div class="col-md-6">
+                                <label for="maCTDT" class="form-label fw-bold">Mã CTĐT</label>
+                                <!-- Readonly để tránh thay đổi mã -->
+                                <input type="text" class="form-control" id="maCTDT"
+                                       th:field="*{maCTDT}" readonly
+                                       style="background-color: #e9ecef;">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="tenCTDT" class="form-label fw-bold">Tên chương trình đào tạo <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="tenCTDT"
+                                       th:field="*{tenCTDT}" required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="namApDung" class="form-label fw-bold">Năm áp dụng <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" id="namApDung"
+                                       th:field="*{namApDung}" required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold">Thuộc ngành <span class="text-danger">*</span></label>
+                                <select name="nganhid" class="form-select" required>
+                                    <option value="">-- Chọn ngành trực thuộc --</option>
+                                    <option th:each="n : ${danhSachNganh}"
+                                            th:value="${n.id}"
+                                            th:text="${n.tenNganh}"
+                                            th:selected="${ctdt.nganh != null && n.id == ctdt.nganh.id}">
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="trangThai" class="form-label fw-bold">Trạng thái</label>
+                                <select class="form-select" id="trangThai" th:field="*{trangThai}">
+                                    <!-- Khớp đúng DB: 'Hoạt động' | 'Tạm dừng' -->
+                                    <option value="Hoạt động">Hoạt động</option>
+                                    <option value="Tạm dừng">Tạm dừng</option>
+                                </select>
+                            </div>
+
+                        </div>
+                        <hr class="my-4 text-muted">
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="reset" class="btn btn-light border px-4">Làm mới</button>
+                            <button type="submit" class="btn btn-warning px-4 shadow-sm text-dark fw-semibold">
+                                <i class="fa-solid fa-pen-to-square me-2"></i>Cập nhật thông tin
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

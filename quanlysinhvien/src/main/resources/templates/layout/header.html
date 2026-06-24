@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div th:fragment="sidebar(currentPage)">
+    <link rel="stylesheet" href="/css/global.css">
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <script src="/js/global.js"></script>
+    
+    <script>
+        // Khởi tạo theme ngay lập tức để tránh hiện tượng nháy màn hình trắng
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        })();
+    </script>
+
+    <style>
+        /* ══════════════════════════════════════════
+           SIDEBAR
+        ══════════════════════════════════════════ */
+        .sidebar-nav {
+            width: 260px;
+            height: 100vh;
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 1040;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(180deg, #0a1628 0%, #0d1f3c 60%, #0a1628 100%);
+            overflow: hidden;
+            transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+            box-shadow: 4px 0 24px rgba(0,0,0,0.25);
+        }
+
+        /* ── Logo ── */
+        .sidebar-logo-section {
+            padding: 24px 20px 18px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .sidebar-logo-wrapper {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 72px; height: 72px; border-radius: 18px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.12);
+            box-shadow: 0 6px 24px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+            margin-bottom: 12px; transition: all 0.3s;
+        }
+        .sidebar-logo-wrapper img { width: 52px; height: 52px; object-fit: contain; }
+        .sidebar-school-name { font-size: 11.5px; font-weight: 700; color: rgba(255,255,255,0.88); line-height: 1.4; margin-bottom: 6px; }
+        .sidebar-portal-badge {
+            display: inline-block; padding: 2px 10px;
+            background: rgba(0,90,224,0.35); border: 1px solid rgba(0,90,224,0.5);
+            border-radius: 20px; font-size: 9.5px; font-weight: 600;
+            color: #7eb8ff; letter-spacing: 0.08em; text-transform: uppercase;
+        }
+
+        /* ── Menu scroll area ── */
+        .sidebar-menu-section {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 14px 10px 8px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.08) transparent;
+        }
+        .sidebar-menu-section::-webkit-scrollbar { width: 3px; }
+        .sidebar-menu-section::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+        .sidebar-menu-label {
+            font-size: 9.5px; font-weight: 700;
+            color: rgba(255,255,255,0.28);
+            letter-spacing: 0.12em; text-transform: uppercase;
+            padding: 0 8px; margin: 14px 0 5px;
+        }
+        .sidebar-menu-label:first-child { margin-top: 0; }
+
+        .sidebar-item {
+            display: flex; align-items: center; gap: 11px;
+            padding: 9px 11px; border-radius: 9px;
+            color: rgba(255,255,255,0.58); text-decoration: none;
+            font-size: 0.845rem; font-weight: 500;
+            transition: all 0.18s cubic-bezier(0.4,0,0.2,1);
+            margin-bottom: 1px; position: relative;
+            border: 1px solid transparent;
+        }
+        .sidebar-item:hover {
+            color: rgba(255,255,255,0.95);
+            background: rgba(255,255,255,0.07);
+            border-color: rgba(255,255,255,0.07);
+            transform: translateX(3px);
+        }
+        .sidebar-item.active {
+            color: #fff;
+            background: linear-gradient(135deg, rgba(0,90,224,0.65), rgba(0,45,110,0.65));
+            border-color: rgba(0,90,224,0.45);
+            box-shadow: 0 3px 12px rgba(0,90,224,0.22), inset 0 1px 0 rgba(255,255,255,0.08);
+        }
+        .sidebar-item.active::before {
+            content: '';
+            position: absolute; left: -10px; top: 50%; transform: translateY(-50%);
+            width: 3px; height: 18px;
+            background: linear-gradient(180deg, #5ba3ff, #005ae0);
+            border-radius: 0 3px 3px 0;
+        }
+        .sidebar-icon {
+            width: 30px; height: 30px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 7px; background: rgba(255,255,255,0.06);
+            font-size: 13px; flex-shrink: 0; transition: all 0.18s;
+        }
+        .sidebar-item:hover .sidebar-icon { background: rgba(255,255,255,0.11); }
+        .sidebar-item.active .sidebar-icon { background: rgba(255,255,255,0.16); color: #7eb8ff; }
+
+        .sidebar-divider { height: 1px; background: rgba(255,255,255,0.05); margin: 10px 6px; }
+
+        /* ── Bottom (Logout) – luôn visible ── */
+        .sidebar-bottom {
+            flex-shrink: 0;
+            padding: 10px 10px 14px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        .sidebar-logout-btn {
+            display: flex; align-items: center; gap: 11px;
+            width: 100%; padding: 10px 12px; border-radius: 9px;
+            background: rgba(220,38,38,0.12);
+            border: 1px solid rgba(220,38,38,0.25);
+            color: #fca5a5; font-size: 0.845rem; font-weight: 500;
+            cursor: pointer; transition: all 0.18s; text-align: left;
+        }
+        .sidebar-logout-btn:hover {
+            background: rgba(220,38,38,0.22);
+            border-color: rgba(220,38,38,0.45);
+            color: #fff; transform: translateX(3px);
+        }
+        .sidebar-logout-icon {
+            width: 30px; height: 30px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 7px; background: rgba(220,38,38,0.15); font-size: 13px; flex-shrink: 0;
+        }
+        .sidebar-version { text-align: center; font-size: 9.5px; color: rgba(255,255,255,0.18); padding: 7px 0 2px; }
+
+        /* ══════════════════════════════════════════
+           TOPBAR (fixed, trên main content)
+        ══════════════════════════════════════════ */
+        .admin-topbar {
+            position: fixed;
+            top: 0; left: 260px; right: 0; height: 60px;
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,90,224,0.07);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 20px;
+            z-index: 1030;
+            box-shadow: 0 2px 14px rgba(0,0,0,0.055);
+            font-family: 'Be Vietnam Pro', 'Segoe UI', sans-serif;
+            transition: left 0.3s;
+        }
+        .topbar-left { display: flex; align-items: center; gap: 12px; }
+        .topbar-hamburger {
+            display: none;
+            width: 36px; height: 36px; border-radius: 9px;
+            background: #f1f5f9; border: 1px solid #e2e8f0;
+            align-items: center; justify-content: center;
+            color: #475569; font-size: 1rem; cursor: pointer;
+            transition: all 0.2s; flex-shrink: 0;
+        }
+        .topbar-hamburger:hover { background: #e0e7ff; color: #4f46e5; border-color: #c7d2fe; }
+        .topbar-breadcrumb { font-size: 0.78rem; color: #94a3b8; }
+        .topbar-breadcrumb .topbar-page { color: #1e293b; font-weight: 600; }
+        .topbar-right { display: flex; align-items: center; gap: 8px; }
+        .topbar-icon-btn {
+            width: 36px; height: 36px; border-radius: 9px;
+            background: #f1f5f9; border: 1px solid #e2e8f0;
+            display: flex; align-items: center; justify-content: center;
+            color: #64748b; font-size: 0.85rem; cursor: pointer;
+            transition: all 0.2s; text-decoration: none;
+        }
+        .topbar-icon-btn:hover { background: #e0e7ff; border-color: #c7d2fe; color: #4f46e5; }
+        .topbar-user {
+            display: flex; align-items: center; gap: 8px;
+            padding: 5px 10px 5px 5px; border-radius: 10px;
+            background: #f8faff; border: 1px solid #e0e7ff;
+            cursor: pointer; transition: all 0.2s; text-decoration: none;
+        }
+        .topbar-user:hover { background: #eef2ff; border-color: #c7d2fe; }
+        .topbar-avatar {
+            width: 30px; height: 30px; border-radius: 8px;
+            background: linear-gradient(135deg, #005ae0, #00377a);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 13px; color: white; flex-shrink: 0;
+        }
+        .topbar-user-info { line-height: 1.2; }
+        .topbar-user-name { font-size: 0.78rem; font-weight: 600; color: #1e293b; white-space: nowrap; }
+        .topbar-user-role { font-size: 0.67rem; color: #94a3b8; }
+
+        /* ── Topbar logout shortcut ── */
+        .topbar-logout-btn {
+            display: flex; align-items: center; gap: 6px;
+            padding: 6px 12px; border-radius: 9px;
+            background: rgba(220,38,38,0.08); border: 1px solid rgba(220,38,38,0.2);
+            color: #dc2626; font-size: 0.78rem; font-weight: 500;
+            cursor: pointer; transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .topbar-logout-btn:hover { background: rgba(220,38,38,0.15); border-color: rgba(220,38,38,0.4); }
+
+        /* ══════════════════════════════════════════
+           MAIN CONTENT spacing
+        ══════════════════════════════════════════ */
+        body > div[style*="margin-left"],
+        .main-content {
+            margin-left: 260px !important;
+            padding-top: 60px !important;
+        }
+
+        /* ══════════════════════════════════════════
+           MOBILE RESPONSIVE  ≤ 991px
+        ══════════════════════════════════════════ */
+        @media (max-width: 991.98px) {
+            .sidebar-nav {
+                transform: translateX(-100%);
+            }
+            .sidebar-nav.sidebar-open {
+                transform: translateX(0);
+                box-shadow: 6px 0 30px rgba(0,0,0,0.35);
+            }
+            .admin-topbar {
+                left: 0 !important;
+            }
+            body > div[style*="margin-left"],
+            .main-content {
+                margin-left: 0 !important;
+            }
+            .topbar-hamburger { display: flex; }
+            .topbar-user-info { display: none; }
+        }
+
+        /* ── Backdrop khi mở sidebar mobile ── */
+        .sidebar-backdrop {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 1039;
+            backdrop-filter: blur(3px);
+        }
+        .sidebar-backdrop.active { display: block; }
+    </style>
+
+    <!-- ══ SIDEBAR ══ -->
+    <!-- � �  SIDEBAR � �  -->
+    <nav class="sidebar-nav" id="adminSidebar">
+
+        <!-- Logo -->
+        <div class="sidebar-logo-section">
+            <div class="sidebar-logo-wrapper">
+                <img src="/img/apex_logo.png" alt="Logo Apex">
+            </div>
+            <div class="sidebar-school-name">Trường Đại học<br>Apex</div>
+            <span class="sidebar-portal-badge">Admin Portal</span>
+        </div>
+
+        <!-- Menu (scrollable) -->
+        <div class="sidebar-menu-section">
+
+            <div class="sidebar-menu-label">Tổng quan</div>
+            <a th:href="@{/admin/trangchu}" th:classappend="${currentPage == 'tongquan'} ? ' active' : ''" class="sidebar-item">
+                <span class="sidebar-icon"><i class="fa-solid fa-house-chimney"></i></span>
+                <span>Tổng quan</span>
+            </a>
+
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-menu-label">Hành chính</div>
+
+            <a th:href="@{/admin/khoa}" th:classappend="${currentPage == 'khoa'} ? ' active' : ''" class="sidebar-item">
+                <span class="sidebar-icon"><i class="fa-solid fa-building-columns"></i></span>
+                <span>Quản lý Khoa</span>
+            </a>
+            <a th:href="@{/admin/nganh}" th:classappend="${currentPage == 'nganh'} ? ' active' : ''" class="sidebar-item">
+                <span class="sidebar-icon"><i class="fa-solid fa-diagram-project"></i></span>
+                <span>Quản lý Ngành</span>
+            </a>
+            <a th:href="@{/admin/lop}" th:classappend="${currentPage == 'lop'} ? ' active' : ''" class="sidebar-item">
+                <span class="sidebar-icon"><i class="fa-solid fa-chalkboard-user"></i></span>
+                <span>Quản lý Lớp</span>
+            </a>
+
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-menu-label">Đào tạo</div>
+
+            <a th:href="@{/admin/hocphan}" th:classappend="${currentPage == 'hocphan'} ? ' active' : ''" class="sidebar-item">
+                <span class="sidebar-icon"><i class="fa-solid fa-layer-group"></i></span>
+                <span>Học phần</span>
+            </a>
+            <a th:href="@{/admin/ctdt}" th:classappend="${currentPage == 'ctdt'} ? ' active' : ''" class="sidebar-item">
+                <span class="sidebar-icon"><i class="fa-solid fa-graduation-cap"></i></span>
+                <span>Chương trình đào tạo</span>
+            </a>
+            <a th:href="@{/admin/diem}" th:classappend="${currentPage == 'diem'} ? ' active' : ''" class="sidebar-item">
+                <span class="sidebar-icon"><i class="fa-solid fa-pen-to-square"></i></span>
+                <span>Nhập điểm</span>
+            </a>
+
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-menu-label">Nhân sự</div>
+
+            <a th:href="@{/admin/sinhvien}" th:classappend="${currentPage == 'sinhvien'} ? ' active' : ''" class="sidebar-item">
+                <span class="sidebar-icon"><i class="fa-solid fa-user-graduate"></i></span>
+                <span>Sinh viên</span>
+            </a>
+            <a th:href="@{/admin/nhanvien}" th:classappend="${currentPage == 'nhanvien'} ? ' active' : ''" class="sidebar-item">
+                <span class="sidebar-icon"><i class="fa-solid fa-chalkboard"></i></span>
+                <span>Nhân viên</span>
+            </a>
+
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-menu-label">Tài khoản</div>
+
+            <a th:href="@{/admin/trangcanhan}" th:classappend="${currentPage == 'trangcanhan'} ? ' active' : ''" class="sidebar-item">
+                <span class="sidebar-icon"><i class="fa-solid fa-user-gear"></i></span>
+                <span>Trang cá nhân</span>
+            </a>
+
+        </div>
+        <!-- End menu scrollable -->
+
+        <!-- ★ LOGOUT – luôn hiển thị ở đây ★ -->
+        <div class="sidebar-bottom">
+            <form th:action="@{/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit" class="sidebar-logout-btn">
+                    <span class="sidebar-logout-icon">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </span>
+                    <span>Đăng xuất</span>
+                </button>
+            </form>
+            <div class="sidebar-version">APEX SMS v2.0 &bull; 2026</div>
+        </div>
+
+    </nav>
+    <!-- End Sidebar -->
+
+    <!-- Backdrop (mobile) -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
+    <!-- ══ TOPBAR ══ -->
+    <div class="admin-topbar">
+        <!-- Left -->
+        <div class="topbar-left">
+            <!-- Hamburger (mobile only) -->
+            <button class="topbar-hamburger" onclick="toggleSidebar()" title="Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <!-- Breadcrumb -->
+            <div class="topbar-breadcrumb">
+                <i class="fa-solid fa-house me-1" style="font-size:0.7rem;"></i>
+                <span>Admin</span>
+                <span class="mx-1">/</span>
+                <span class="topbar-page"
+                      th:text="${currentPage == 'tongquan'} ? 'Tổng quan' :
+                               (${currentPage == 'khoa'} ? 'Quản lý Khoa' :
+                               (${currentPage == 'nganh'} ? 'Quản lý Ngành' :
+                               (${currentPage == 'lop'} ? 'Quản lý Lớp' :
+                               (${currentPage == 'hocphan'} ? 'Học phần' :
+                               (${currentPage == 'ctdt'} ? 'CTĐT' :
+                               (${currentPage == 'diem'} ? 'Nhập điểm' :
+                               (${currentPage == 'sinhvien'} ? 'Sinh viên' :
+                               (${currentPage == 'nhanvien'} ? 'Nhân viên' :
+                               (${currentPage == 'trangcanhan'} ? 'Trang cá nhân' : 'Admin')))))))))">
+                    Trang
+                </span>
+            </div>
+        </div>
+
+        <!-- Right -->
+        <div class="topbar-right">
+            <!-- Shortcut buttons -->
+            <a th:href="@{/admin/trangchu}" class="topbar-icon-btn" title="Trang chủ">
+                <i class="fa-solid fa-house"></i>
+            </a>
+            <a th:if="${currentPage == 'sinhvien'}"  th:href="@{/admin/sinhvien/create}"  class="topbar-icon-btn" title="Thêm sinh viên"><i class="fa-solid fa-user-plus"></i></a>
+            <a th:if="${currentPage == 'nhanvien'}"  th:href="@{/admin/nhanvien/create}"  class="topbar-icon-btn" title="Thêm nhân viên"><i class="fa-solid fa-user-plus"></i></a>
+            <a th:if="${currentPage == 'khoa'}"      th:href="@{/admin/khoa/create}"      class="topbar-icon-btn" title="Thêm khoa"><i class="fa-solid fa-plus"></i></a>
+            <a th:if="${currentPage == 'nganh'}"     th:href="@{/admin/nganh/create}"     class="topbar-icon-btn" title="Thêm ngành"><i class="fa-solid fa-plus"></i></a>
+            <a th:if="${currentPage == 'lop'}"       th:href="@{/admin/lop/create}"       class="topbar-icon-btn" title="Thêm lớp"><i class="fa-solid fa-plus"></i></a>
+            <a th:if="${currentPage == 'hocphan'}"   th:href="@{/admin/hocphan/create}"   class="topbar-icon-btn" title="Thêm học phần"><i class="fa-solid fa-plus"></i></a>
+            <a th:if="${currentPage == 'ctdt'}"      th:href="@{/admin/ctdt/create}"      class="topbar-icon-btn" title="Thêm CTĐT"><i class="fa-solid fa-plus"></i></a>
+
+            <!-- Logout on topbar (dự phòng, luôn hiện) -->
+            <form th:action="@{/logout}" method="post" style="margin:0;">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit" class="topbar-logout-btn" title="Đăng xuất">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Đăng xuất</span>
+                </button>
+            </form>
+
+            <!-- Theme Toggle Button -->
+            <button class="topbar-icon-btn me-1" onclick="toggleTheme()" id="themeToggleBtn" title="Chuyển chế độ tối">
+                <i class="fa-solid fa-moon" id="themeIcon"></i>
+            </button>
+
+            <!-- User card -->
+            <a th:href="@{/admin/trangcanhan}" class="topbar-user">
+                <div class="topbar-avatar"><i class="fa-solid fa-user-shield"></i></div>
+                <div class="topbar-user-info">
+                    <div class="topbar-user-name" th:text="${tenNguoiDung != null ? tenNguoiDung : 'Admin'}">Admin</div>
+                    <div class="topbar-user-role">Quản trị viên</div>
+                </div>
+            </a>
+        </div>
+    </div>
+    <!-- End Topbar -->
+
+    <script>
+        function toggleSidebar() {
+            const sidebar  = document.getElementById('adminSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            sidebar.classList.toggle('sidebar-open');
+            backdrop.classList.toggle('active');
+        }
+        function closeSidebar() {
+            document.getElementById('adminSidebar').classList.remove('sidebar-open');
+            document.getElementById('sidebarBackdrop').classList.remove('active');
+        }
+        // Đóng sidebar khi click menu item (mobile)
+        document.querySelectorAll('.sidebar-item').forEach(function(item) {
+            item.addEventListener('click', function() {
+                if (window.innerWidth <= 991) closeSidebar();
+            });
+        });
+
+        // Theme Toggle Javascript Logic
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const icon = document.getElementById('themeIcon');
+            if (icon) {
+                if (theme === 'dark') {
+                    icon.className = 'fa-solid fa-sun';
+                } else {
+                    icon.className = 'fa-solid fa-moon';
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const activeTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            updateThemeIcon(activeTheme);
+        });
+    </script>
+
+</div>
+</body>
+</html>

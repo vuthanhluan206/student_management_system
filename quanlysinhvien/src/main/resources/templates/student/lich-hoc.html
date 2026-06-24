@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thời Khóa Biểu</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <style>
+        body {
+            background-color: #f4f7f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .day-header {
+            background-color: #00509e;
+            color: white;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .day-header.today {
+            background-color: #e63946;
+        }
+
+        .mon-card {
+            border: none;
+            border-radius: 12px;
+            border-left: 5px solid #00509e !important;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            margin-bottom: 12px;
+            transition: transform 0.15s;
+        }
+
+        .mon-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .ca-badge {
+            background-color: #e8f0fe;
+            color: #00509e;
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .empty-day {
+            border: 2px dashed #dee2e6;
+            border-radius: 12px;
+            padding: 32px 12px;
+            text-align: center;
+            color: #adb5bd;
+        }
+
+        .col-day {
+            flex: 1 1 0%;
+            min-width: 160px; 
+        }
+
+        .tkb-scroll::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .tkb-scroll::-webkit-scrollbar-thumb {
+            background: #c0c0c0;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="position-fixed top-0 start-0 vh-100 shadow-lg"
+     style="width: 260px; z-index: 1030; background-color: #1a252f;">
+    <div th:replace="~{layout/sidebar :: sidebar('thoikhoabieu')}"></div>
+</div>
+
+<div style="margin-left: 260px; min-height: 100vh;">
+
+    <div class="container-fluid p-4">
+
+        <!-- HEADER -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-bottom border-2"
+             style="border-color: #00509e !important;">
+
+            <div>
+                <h2 class="fw-bold text-dark mb-1">
+                    Thời khóa biểu
+                </h2>
+                <p class="text-muted mb-0 small">
+                    Học kỳ <span th:text="${hocKy}"></span>
+                    –
+                    Năm học <span th:text="${namHoc}"></span>
+                </p>
+            </div>
+
+            <!-- FILTER -->
+            <form method="get"
+                  action="/sinhvien/lichhoc"
+                  class="d-flex align-items-center gap-2 mt-3 mt-md-0">
+
+                <select name="hocKy" class="form-select form-select-sm" style="width:120px;">
+                    <option value="1" th:selected="${hocKy == 1}">Học kỳ 1</option>
+                    <option value="2" th:selected="${hocKy == 2}">Học kỳ 2</option>
+                </select>
+
+                <select name="namHoc" class="form-select form-select-sm" style="width:130px;">
+                    <option value="2024-2025" th:selected="${namHoc == '2024-2025'}">2024-2025</option>
+                    <option value="2025-2026" th:selected="${namHoc == '2025-2026'}">2025-2026</option>
+                </select>
+
+                <button type="submit" class="btn btn-sm text-white fw-medium" style="background-color:#00509e;">
+                    <i class="fas fa-filter me-1"></i> Lọc
+                </button>
+            </form>
+        </div>
+
+        <!-- BẢNG LỊCH DẠNG LƯỚI GRID -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="table-responsive">
+                <table class="table table-bordered mb-0 align-middle text-center" style="table-layout: fixed; min-width: 900px;">
+                    <thead class="text-white" style="background-color: #00509e;">
+                        <tr>
+                            <th style="width: 12%; background-color: #004080;">Ca học</th>
+                            <th th:each="thu : ${#numbers.sequence(2,8)}" 
+                                th:class="${ngayHienTai == thu} ? 'bg-danger text-white' : ''"
+                                style="width: 12.5%;">
+                                <div th:switch="${thu}">
+                                    <span th:case="2">THỨ 2</span>
+                                    <span th:case="3">THỨ 3</span>
+                                    <span th:case="4">THỨ 4</span>
+                                    <span th:case="5">THỨ 5</span>
+                                    <span th:case="6">THỨ 6</span>
+                                    <span th:case="7">THỨ 7</span>
+                                    <span th:case="8">CHỦ NHẬT</span>
+                                </div>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Vòng lặp hiển thị từ Ca 1 đến Ca 4 -->
+                        <tr th:each="ca : ${#numbers.sequence(1,4)}">
+                            <td class="fw-bold align-middle bg-light text-dark py-3">
+                                <span th:text="'Ca ' + ${ca}"></span>
+                                <small class="text-muted d-block font-monospace" style="font-size: 0.7rem; font-weight: normal;" th:switch="${ca}">
+                                    <span th:case="1">07:00-09:25</span>
+                                    <span th:case="2">09:35-12:00</span>
+                                    <span th:case="3">13:00-15:25</span>
+                                    <span th:case="4">15:35-18:00</span>
+                                </small>
+                            </td>
+                            <!-- Duyệt qua các ngày Thứ 2 (2) -> Chủ Nhật (8) -->
+                            <td th:each="thu : ${#numbers.sequence(2,8)}" 
+                                th:class="${ngayHienTai == thu} ? 'bg-danger bg-opacity-10' : ''"
+                                class="position-relative p-2" 
+                                style="height: 120px; vertical-align: top;">
+                                
+                                <!-- Lọc các môn học thuộc thứ và ca học hiện tại -->
+                                <th:block th:each="lop : ${lichHoc.get(thu)}" th:if="${lop.caHoc == ca}">
+                                    <div class="mon-card card text-start p-2 border-0 shadow-sm h-100" 
+                                         style="border-left: 4px solid #00509e !important; background-color: #f8f9fa;">
+                                        
+                                        <!-- Tên môn học -->
+                                        <h6 class="fw-bold mb-1 text-truncate" style="color: #00509e; font-size: 0.82rem;"
+                                            th:text="${lop.hocPhan != null ? lop.hocPhan.tenHocPhan : lop.tenLopHP}"
+                                            th:title="${lop.hocPhan != null ? lop.hocPhan.tenHocPhan : lop.tenLopHP}">
+                                        </h6>
+                                        <!-- Mã lớp -->
+                                        <div class="text-muted small mb-1 text-truncate" style="font-size: 0.7rem;" 
+                                             th:text="${lop.maLopHP}">
+                                        </div>
+                                        <!-- Phòng học -->
+                                        <div class="small mb-1 text-dark text-truncate" style="font-size: 0.7rem;">
+                                            <i class="fas fa-map-marker-alt text-danger me-1"></i>
+                                            <span th:text="${lop.phongHoc != null ? lop.phongHoc : 'Chưa xếp'}"></span>
+                                        </div>
+                                        <!-- Giảng viên -->
+                                        <div class="small text-muted text-truncate" style="font-size: 0.7rem;">
+                                            <i class="fas fa-chalkboard-teacher me-1"></i>
+                                            <span th:text="${lop.giangVien != null ? lop.giangVien.tenNV : 'Chưa phân công'}"></span>
+                                        </div>
+                                    </div>
+                                </th:block>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- DANH SÁCH LỚP HỌC PHẦN CHƯA XẾP CA (NẾU CÓ) -->
+        <div class="mt-4">
+            <h5 class="fw-bold text-dark mb-3">Lớp học phần chưa xếp ca hoặc lịch học khác</h5>
+            <div class="row g-3">
+                <th:block th:each="thu : ${#numbers.sequence(2,8)}">
+                    <th:block th:each="lop : ${lichHoc.get(thu)}" th:if="${lop.caHoc == null or lop.caHoc < 1 or lop.caHoc > 4}">
+                        <div class="col-md-4">
+                            <div class="mon-card card p-3 shadow-sm border-0" style="border-left: 4px solid #a1a1aa !important;">
+                                <h6 class="fw-bold mb-1" style="color: #27272a;" th:text="${lop.hocPhan != null ? lop.hocPhan.tenHocPhan : lop.tenLopHP}"></h6>
+                                <div class="text-muted small mb-2" th:text="${lop.maLopHP}"></div>
+                                <div class="small mb-1 text-dark">
+                                    <i class="fas fa-calendar-day me-2 text-secondary"></i> Ngày học:
+                                    <span class="fw-semibold" th:switch="${thu}">
+                                        <span th:case="2">Thứ 2</span>
+                                        <span th:case="3">Thứ 3</span>
+                                        <span th:case="4">Thứ 4</span>
+                                        <span th:case="5">Thứ 5</span>
+                                        <span th:case="6">Thứ 6</span>
+                                        <span th:case="7">Thứ 7</span>
+                                        <span th:case="8">Chủ Nhật</span>
+                                    </span>
+                                </div>
+                                <div class="small text-muted">
+                                    <i class="fas fa-chalkboard-teacher me-2"></i>
+                                    <span th:text="${lop.giangVien != null ? lop.giangVien.tenNV : 'Chưa phân công'}"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </th:block>
+                </th:block>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh S�ch Sinh Vi�n - L?p H?c Ph?n</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style> body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; } </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="position-fixed top-0 start-0 vh-100 shadow-lg" style="width: 260px; z-index: 1030; background-color: #1a252f;">
+        <div th:replace="~{layout/header :: sidebar('tongquan')}"></div>
+    </div>
+    
+    <div style="margin-left: 260px; min-height: 100vh;">
+        <div class="container-fluid p-4">
+            
+            <!-- 1. Header & N�t Quay L?i -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Chi Ti?t L?p H?c Ph?n</h4>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb mb-0 small">
+                            <li class="breadcrumb-item"><a th:href="@{/admin/hocphan}" class="text-decoration-none text-primary">H?c Ph?n</a></li>
+                            <li class="breadcrumb-item active text-muted" aria-current="page">Danh s�ch l?p</li>
+                        </ol>
+                    </nav>
+                </div>
+                <a th:href="@{/admin/hocphan}" class="btn btn-light border shadow-sm">
+                    <i class="fa-solid fa-arrow-left me-2"></i>Quay l?i danh s�ch
+                </a>
+            </div>
+
+            <!-- 2. Kh?i Th�ng Tin L?p H?c Ph?n & Gi?ng Vi�n -->
+            <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px; border-top: 5px solid #0d6efd;">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-8 border-end">
+                            <h5 class="fw-bold text-primary mb-3" th:text="${lophocphan.hocPhan.tenHocPhan} + ' - ' + ${lophocphan.tenLopHP}">L?p tr�nh Java - Nh�m 1</h5>
+                            <div class="row text-muted small">
+                                <div class="col-sm-6 mb-2">
+                                    <i class="fa-solid fa-hashtag me-2 text-secondary"></i>M� L?p HP: <strong class="text-dark" th:text="${lophocphan.maLopHP}">LHP001</strong>
+                                </div>
+                                <div class="col-sm-6 mb-2">
+                                    <i class="fa-solid fa-calendar-days me-2 text-secondary"></i>H?c k?: <strong class="text-dark" th:text="'HK ' + ${lophocphan.hocKy} + ' (' + ${lophocphan.namHoc} + ')'">HK 1 (2025-2026)</strong>
+                                </div>
+                                <div class="col-sm-6 mb-2">
+                                    <i class="fa-solid fa-book me-2 text-secondary"></i>T�n ch?: <strong class="text-dark" th:text="${lophocphan.hocPhan.soTinChi}">3</strong>
+                                </div>
+                                <div class="col-sm-6 mb-2">
+                                    <i class="fa-solid fa-users me-2 text-secondary"></i>S? s?: 
+                                    <strong class="text-primary" th:text="${#lists.size(listSinhVien)}">45</strong> / <span th:text="${lophocphan.siSoToiDa}">50</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Hi?n th? Gi?ng Vi�n -->
+                        <div class="col-md-4 text-center">
+                            <div class="d-inline-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success rounded-circle mb-2" style="width: 60px; height: 60px;">
+                                <i class="fa-solid fa-user-tie fs-3"></i>
+                            </div>
+                            <h6 class="fw-bold text-dark mb-1">Gi?ng vi�n ph? tr�ch</h6>
+                            <p class="mb-0 text-success fw-medium" th:text="${lophocphan.giangVien != null ? lophocphan.giangVien.tenNV : 'Ch?a ph�n c�ng'}">Th.S Nguy?n V?n A</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. B?ng Danh S�ch Sinh Vi�n -->
+            <div class="card border-0 shadow-sm" style="border-radius: 15px; overflow: hidden;">
+                <div class="card-header bg-white border-0 py-3 mt-2 d-flex justify-content-between align-items-center">
+                    <h5 class="fw-bold mb-0 ps-2"><i class="fa-solid fa-clipboard-user text-primary me-2"></i>Danh s�ch Sinh Vi�n</h5>
+                    
+                    <!-- N�t M? Modal Th�m Sinh Vi�n v�o l?p -->
+                    <button class="btn btn-sm btn-primary fw-bold px-3" data-bs-toggle="modal" data-bs-target="#addSinhVienModal">
+                        <i class="fa-solid fa-user-plus me-1"></i>Th�m sinh vi�n
+                    </button>
+                </div>
+                
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead style="background-color: #f8f9fa;">
+                                <tr class="text-muted small text-uppercase">
+                                    <th class="ps-4 py-3 text-center" style="width: 60px;">STT</th>
+                                    <th class="py-3">M� SV</th>
+                                    <th class="py-3">H? V� T�N</th>
+                                    <th class="py-3">L?P H�NH CH�NH</th>
+                                    <th class="py-3 text-center">TR?NG TH�I</th>
+                                    <th class="text-end pe-4 py-3">X�A KH?I L?P</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- V�ng l?p danh s�ch sinh vi�n -->
+                                <tr th:each="sv, stat : ${listSinhVien}">
+                                    <td class="ps-4 text-center fw-medium text-muted" th:text="${stat.count}">1</td>
+                                    <td class="fw-bold text-dark" th:text="${sv.maSV}">SV12345</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-primary bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 35px; height: 35px;">
+                                                <i class="fa-solid fa-user-graduate text-primary"></i>
+                                            </div>
+                                            <span class="fw-medium text-dark" th:text="${sv.hoTen}">Tr?n Th? B</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border fw-normal px-2" th:text="${sv.lopHanhChinh != null ? sv.lopHanhChinh.tenLopHc : 'Ch?a c?p nh?t'}">?H11CNTT</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="text-success small fw-medium"><i class="fa-solid fa-circle text-success" style="font-size: 8px;"></i> ?ang h?c</span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <!-- G?i API x�a sinh vi�n kh?i l?p h?c ph?n -->
+                                        <a th:href="@{/admin/lophocphan/{lopId}/remove-sv/{svId}(lopId=${lophocphan.id}, svId=${sv.id})}" 
+                                           onclick="return confirm('B?n c� ch?c ch?n mu?n x�a sinh vi�n n�y kh?i l?p h?c ph?n kh�ng?');" 
+                                           class="btn btn-sm btn-outline-danger d-inline-flex align-items-center justify-content-center" 
+                                           style="border: none; background: #fff1f2; width: 32px; height: 32px; border-radius: 8px;"
+                                           title="R�t l?p">
+                                            <i class="fa-solid fa-user-minus"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                
+                                <!-- Khi l?p ch?a c� ai -->
+                                <tr th:if="${#lists.isEmpty(listSinhVien)}">
+                                    <td colspan="6" class="text-center py-5 text-muted">
+                                        <i class="fa-solid fa-user-slash d-block fs-2 mb-2 text-secondary"></i>
+                                        L?p h?c ph?n n�y hi?n ch?a c� sinh vi�n n�o ??ng k�.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 4. MODAL: Th�m Sinh Vi�n M?i V�o L?p -->
+    <div class="modal fade" id="addSinhVienModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow" style="border-radius: 15px;">
+                <div class="modal-header bg-light border-0">
+                    <h5 class="modal-title fw-bold text-dark"><i class="fa-solid fa-user-plus text-primary me-2"></i>Th�m sinh vi�n v�o l?p</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form th:action="@{/admin/lophocphan/add-sinhvien}" method="post">
+                    <div class="modal-body">
+                        <!-- Tr??ng ?n gi? ID c?a l?p HP -->
+                        <input type="hidden" name="lopHocPhanId" th:value="${lophocphan.id}">
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-muted">Nh?p M� Sinh Vi�n</label>
+                            <input type="text" name="maSV" class="form-control form-control-lg" placeholder="V� d?: SV123456" required>
+                            <div class="form-text mt-2"><i class="fa-solid fa-circle-info me-1"></i>H? th?ng s? t? ??ng t�m ki?m sinh vi�n theo m� ?? th�m v�o l?p.</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 bg-light">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">H?y</button>
+                        <button type="submit" class="btn btn-primary px-4 fw-bold">X�c nh?n th�m</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

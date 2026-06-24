@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Điểm danh & Chuyên cần</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .stats-badge {
+            font-size: 1.1rem;
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="position-fixed top-0 start-0 vh-100 shadow-lg"
+     style="width: 260px; z-index: 1030; background-color: #1a252f;">
+    <div th:replace="~{layout/sidebar :: sidebar('diemdanh')}"></div>
+</div>
+
+<div style="margin-left: 260px; min-height: 100vh;">
+    <div class="container-fluid p-4">
+
+        <!-- TIÊU ĐỀ -->
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-2"
+             style="border-color: #00509e !important;">
+            <div>
+                <h2 class="fw-bold text-dark mb-1">Thống kê Chuyên cần</h2>
+                <p class="text-muted mb-0 small">Xem chi tiết lịch sử điểm danh của bạn qua các môn học</p>
+            </div>
+        </div>
+
+        <div th:each="entry : ${mapStats}" class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-header bg-white p-4 border-bottom">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div>
+                        <h5 class="fw-bold text-dark mb-1" th:text="${entry.value.tenLop}">Tên lớp HP</h5>
+                        <span class="badge bg-light text-muted border" th:text="${entry.value.maLop}">Mã lớp HP</span>
+                    </div>
+                    
+                    <!-- Tính toán tỷ lệ phần trăm đi học -->
+                    <div class="d-flex gap-3">
+                        <span class="badge bg-success-subtle text-success stats-badge">
+                            <i class="fas fa-check-circle me-1"></i> Có mặt: <strong th:text="${entry.value.coMat}">0</strong>
+                        </span>
+                        <span class="badge bg-warning-subtle text-warning stats-badge">
+                            <i class="fas fa-clock me-1"></i> Muộn: <strong th:text="${entry.value.diMuon}">0</strong>
+                        </span>
+                        <span class="badge bg-danger-subtle text-danger stats-badge">
+                            <i class="fas fa-times-circle me-1"></i> Vắng: <strong th:text="${entry.value.vangMat}">0</strong>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="py-3 px-4 fw-bold" style="width: 80px;">STT</th>
+                                <th class="py-3 fw-bold">Ngày học</th>
+                                <th class="py-3 fw-bold text-center">Trạng thái</th>
+                                <th class="py-3 fw-bold">Ghi chú</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="detail, stat : ${entry.value.details}">
+                                <td class="px-4 text-muted" th:text="${stat.index + 1}">1</td>
+                                <td th:text="${#temporals.format(detail.ngayHoc, 'dd/MM/yyyy')}">23/06/2026</td>
+                                <td class="text-center">
+                                    <span th:if="${detail.trangThai == 'CO_MAT'}" class="badge bg-success px-3 py-1.5 rounded-pill">Đi học</span>
+                                    <span th:if="${detail.trangThai == 'DI_MUON'}" class="badge bg-warning text-dark px-3 py-1.5 rounded-pill">Đi muộn</span>
+                                    <span th:if="${detail.trangThai == 'VANG_MAT'}" class="badge bg-danger px-3 py-1.5 rounded-pill">Vắng mặt</span>
+                                </td>
+                                <td class="text-muted small" th:text="${detail.ghiChu}">-</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(entry.value.details)}">
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    <i class="fas fa-calendar-times me-2"></i> Chưa có ghi nhận điểm danh nào cho môn học này
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${#maps.isEmpty(mapStats)}" class="text-center text-muted py-5">
+            <i class="fas fa-inbox fa-3x mb-3 text-secondary"></i>
+            <p class="fw-semibold text-dark mb-1">Chưa có lớp học phần nào đăng ký</p>
+            <small>Đăng ký học phần để hệ thống bắt đầu thống kê chuyên cần.</small>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

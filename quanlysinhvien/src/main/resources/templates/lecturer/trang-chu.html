@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T�.ng quan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: var(--uit-blue);
+            --primary-dark: var(--uit-blue-dark);
+            --primary-light: var(--uit-blue-light);
+            --bg: var(--uit-bg);
+        }
+        * { font-family: 'Be Vietnam Pro', sans-serif; }
+        body { background-color: var(--bg); }
+
+        .hero-section {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            min-height: 420px;
+            background-color: var(--primary-dark);
+        }
+        .hero-img {
+            width: 100%;
+            height: 420px;
+            object-fit: cover;
+            display: block;
+            opacity: 0.15;
+            filter: grayscale(100%) brightness(200%);
+        }
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(0,55,122,0.95) 0%, rgba(0,90,224,0.7) 60%, transparent 100%);
+        }
+        .hero-content {
+            position: absolute;
+            top: 0; left: 0; bottom: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2.5rem 3rem;
+            max-width: 600px;
+            z-index: 2;
+        }
+        .badge-school {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            backdrop-filter: blur(8px);
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            width: fit-content;
+            margin-bottom: 1.2rem;
+        }
+        .hero-title {
+            font-size: clamp(1.6rem, 3vw, 2.4rem);
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.25;
+            margin-bottom: 1rem;
+        }
+        .hero-desc {
+            font-size: 14px;
+            color: rgba(255,255,255,0.8);
+            line-height: 1.7;
+            margin-bottom: 1.5rem;
+        }
+        .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn-primary-custom {
+            background: #fff;
+            color: var(--primary-dark);
+            border: none;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .btn-primary-custom:hover { background: var(--primary-light); color: var(--primary-dark); transform: translateY(-1px); }
+        .btn-outline-custom {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: #fff;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 500;
+            backdrop-filter: blur(4px);
+            transition: all 0.2s;
+        }
+        .btn-outline-custom:hover { background: rgba(255,255,255,0.2); color: #fff; }
+
+        /* Floating stats trên ảnh */
+        .hero-stats {
+            position: absolute;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            display: flex;
+            gap: 10px;
+            z-index: 2;
+        }
+        .stat-pill {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.25);
+            backdrop-filter: blur(12px);
+            border-radius: 14px;
+            padding: 12px 18px;
+            text-align: center;
+            color: #fff;
+        }
+        .stat-pill .num {
+            font-size: 1.4rem;
+            font-weight: 700;
+            line-height: 1;
+            display: block;
+        }
+        .stat-pill .label {
+            font-size: 10px;
+            opacity: 0.75;
+            margin-top: 3px;
+            display: block;
+        }
+
+        /* Info cards */
+        .info-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 1.5rem;
+            height: 100%;
+            border: 1px solid rgba(0, 90, 224, 0.08);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .info-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 90, 224, 0.1);
+        }
+        .info-card .icon-wrap {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 18px;
+        }
+        .info-card h6 { font-size: 13px; color: #888; font-weight: 500; margin-bottom: 4px; }
+        .info-card .value { font-size: 1.5rem; font-weight: 700; color: var(--primary-dark); }
+        .info-card p { font-size: 13px; color: #aaa; margin: 0; }
+
+        /* About section */
+        .about-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid rgba(0, 90, 224, 0.08);
+        }
+        .section-tag {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 50px;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
+        }
+        .divider-line {
+            width: 40px;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 3px;
+            margin: 0.75rem 0 1rem;
+        }
+        .highlight-box {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 16px;
+            padding: 2rem;
+            color: #fff;
+            height: 100%;
+        }
+        .highlight-box .big-num {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .highlight-box .sub { font-size: 13px; opacity: 0.75; margin-top: 4px; }
+        .highlight-item { padding: 1rem 0; border-bottom: 1px solid rgba(255,255,255,0.15); }
+        .highlight-item:last-child { border-bottom: none; padding-bottom: 0; }
+    </style>
+</head>
+<body>
+
+<!-- Mobile Header -->
+<div class="mobile-header">
+    <span class="fw-bold tracking-wider text-uppercase small">Apex Lecturer Portal</span>
+    <button class="mobile-toggle-btn">
+        <i class="fas fa-bars"></i>
+    </button>
+</div>
+
+<!-- Responsive Sidebar Container -->
+<div class="sidebar-container shadow">
+    <div th:replace="~{layout/sidebarNV :: sidebarNV('tongquan')}"></div>
+</div>
+
+<div class="main-content">
+    <div class="container-fluid p-3 p-lg-4">
+
+        <!-- HERO -->
+        <div class="hero-section mb-4 shadow-sm">
+            <img src="/img/apex_logo.png"
+                 class="hero-img" alt="Apex Logo">
+            <div class="hero-overlay"></div>
+            <div class="hero-content">
+                <div class="badge-school">
+                    <i class="fas fa-university" style="font-size:11px;"></i>
+                    APEX UNIVERSITY
+                </div>
+                <h1 class="hero-title">Tr??ng ??i h?c Apex</h1>
+                <p class="hero-desc d-none d-md-block">
+                    Tr??ng ??i h?c uy t�n h�ng ??u ?�o t?o v� nghi�n c?u khoa h?c, c�ng ngh? th�ng tin v� chuy?n ??i s?.
+                </p>
+                <div class="hero-actions">
+                    <button class="btn-primary-custom">Kh�m ph� ngay</button>
+                    <button class="btn-outline-custom">Xem th�m</button>
+                </div>
+            </div>
+            <!-- Floating stats -->
+            <div class="hero-stats d-none d-lg-flex">
+                <div class="stat-pill">
+                    <span class="num">2006</span>
+                    <span class="label">N�fm thành lập</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="num">30+</span>
+                    <span class="label">Chương trình</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="num">15K+</span>
+                    <span class="label">Sinh viên</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- INFO CARDS -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="info-card">
+                    <div class="icon-wrap" style="background:var(--primary-light);">
+                        <i class="fas fa-user-graduate" style="color:var(--primary);"></i>
+                    </div>
+                    <h6>Sinh viên</h6>
+                    <div class="value">15,000+</div>
+                    <p>Đang theo học</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="info-card">
+                    <div class="icon-wrap" style="background:#e6f9f0;">
+                        <i class="fas fa-chalkboard-teacher" style="color:#198754;"></i>
+                    </div>
+                    <h6>Giảng viên</h6>
+                    <div class="value" style="color:#198754;">600+</div>
+                    <p>Cán b�T giảng dạy</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="info-card">
+                    <div class="icon-wrap" style="background:#fff8e1;">
+                        <i class="fas fa-book-open" style="color:#f59e0b;"></i>
+                    </div>
+                    <h6>Chương trình</h6>
+                    <div class="value" style="color:#f59e0b;">30+</div>
+                    <p>Đại học & Sau �'ại học</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="info-card">
+                    <div class="icon-wrap" style="background:#fce8e8;">
+                        <i class="fas fa-award" style="color:#dc3545;"></i>
+                    </div>
+                    <h6>N?m kinh nghi?m</h6>
+                    <div class="value" style="color:#dc3545;">20+</div>
+                    <p>N?m ph�t tri?n</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ABOUT -->
+        <div class="row g-3">
+            <div class="col-12 col-lg-8">
+                <div class="about-card h-100">
+                    <span class="section-tag">GI?I THI?U</span>
+                    <h4 class="fw-bold mb-0" style="color:var(--primary-dark);">V? nh� tr??ng</h4>
+                    <div class="divider-line"></div>
+                    <p class="text-secondary lh-lg mb-3" style="font-size:14px;">
+                        Tr??ng ??i h?c Apex l� c? s? ?�o t?o c� th? m?nh ??c bi?t trong c�c l?nh v?c khoa h?c k? thu?t, c�ng ngh? th�ng tin, tr� tu? nh�n t?o v� chuy?n ??i s?.
+                    </p>
+                    <p class="text-secondary lh-lg mb-0" style="font-size:14px;">
+                        V?i ??nh h??ng ?�o t?o chu?n qu?c t?, nh� tr??ng ch� tr?ng gi?ng d?y th?c ti?n, nghi�n c?u khoa h?c v� li�n k?t c�ng c�c doanh nghi?p c�ng ngh? h�ng ??u nh?m ??m b?o c? h?i vi?c l�m t?t nh?t cho sinh vi�n sau khi t?t nghi?p.
+                    </p>
+
+                    <!-- Tags -->
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <span class="badge rounded-pill" style="background:var(--primary-light);color:var(--primary);font-weight:500;">K? thu?t ph?n m?m</span>
+                        <span class="badge rounded-pill" style="background:var(--primary-light);color:var(--primary);font-weight:500;">Khoa h?c m�y t�nh</span>
+                        <span class="badge rounded-pill" style="background:var(--primary-light);color:var(--primary);font-weight:500;">An to�n th�ng tin</span>
+                        <span class="badge rounded-pill" style="background:var(--primary-light);color:var(--primary);font-weight:500;">Tr� tu? nh�n t?o</span>
+                        <span class="badge rounded-pill" style="background:var(--primary-light);color:var(--primary);font-weight:500;">H? th?ng th�ng tin</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-lg-4">
+                <div class="highlight-box">
+                    <div class="mb-1" style="font-size:11px;opacity:0.6;letter-spacing:1px;font-weight:600;">TH�NG TIN N?I B?T</div>
+                    <div class="highlight-item">
+                        <div class="big-num">2006</div>
+                        <div class="sub">N?m th�nh l?p tr??ng</div>
+                    </div>
+                    <div class="highlight-item">
+                        <div class="big-num">30+</div>
+                        <div class="sub">Ch??ng tr�nh ?�o t?o ??i h?c v� Sau ??i h?c</div>
+                    </div>
+                    <div class="highlight-item">
+                        <div class="big-num">15.000+</div>
+                        <div class="sub">Sinh vi�n ?ang h?c t?p</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

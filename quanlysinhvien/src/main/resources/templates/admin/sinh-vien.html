@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Sinh Viên - APEX Admin</title>
+    <!-- Bootstrap 5 & FontAwesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #005ae0;
+            --primary-dark: #00377a;
+            --primary-light: #f0f7ff;
+            --sidebar-width: 260px;
+        }
+        * { font-family: 'Be Vietnam Pro', 'Segoe UI', sans-serif; }
+        body { background-color: #f4f6fa; }
+
+        /* ── Stat Cards ── */
+        .stat-card {
+            border: none;
+            border-radius: 14px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            overflow: hidden;
+        }
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.1) !important;
+        }
+        .stat-icon {
+            width: 52px; height: 52px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 12px; font-size: 1.3rem;
+        }
+
+        /* ── Table ── */
+        .table-card { border-radius: 16px; overflow: hidden; border: none; }
+        .table thead th {
+            background: #f0f4ff;
+            color: #1e3a5f;
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border: none;
+            padding: 14px 16px;
+        }
+        .table tbody tr { border-bottom: 1px solid #f1f5f9; transition: background 0.15s; }
+        .table tbody tr:hover { background: #f8faff; }
+        .table tbody td { padding: 14px 16px; vertical-align: middle; border: none; }
+
+        /* ── Search & Filters ── */
+        .filter-card { border-radius: 14px; border: 1px solid #e2e8f0; }
+        .search-wrapper { position: relative; }
+        .search-wrapper .search-icon {
+            position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+            color: #94a3b8; pointer-events: none;
+        }
+        .search-wrapper input { padding-left: 42px; border-radius: 10px; border: 1.5px solid #e2e8f0; }
+        .search-wrapper input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,90,224,0.1); }
+        .form-select { border-radius: 10px; border: 1.5px solid #e2e8f0; }
+        .form-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,90,224,0.1); }
+
+        /* ── DataTables ── */
+        .dataTables_filter { display: none; }
+        .dataTables_length { padding: 1rem 1.5rem; font-size: 0.85rem; color: #64748b; }
+        .dataTables_info { padding: 1rem 1.5rem; font-size: 0.85rem; color: #64748b; }
+        .dataTables_paginate { padding: 1rem 1.5rem; }
+        .page-item.active .page-link { background-color: var(--primary) !important; border-color: var(--primary) !important; }
+        .page-link { color: var(--primary); }
+        .page-link:hover { color: var(--primary-dark); }
+
+        /* ── Avatar circle ── */
+        .sv-avatar {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e0edff, #c2dbff);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* ── Action buttons ── */
+        .btn-action {
+            width: 34px; height: 34px;
+            padding: 0; border: none;
+            border-radius: 8px;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .btn-edit { background: #eef2ff; color: #4f46e5; }
+        .btn-edit:hover { background: #4f46e5; color: white; }
+        .btn-delete { background: #fff1f2; color: #e11d48; }
+        .btn-delete:hover { background: #e11d48; color: white; }
+
+        /* ── Page header ── */
+        .page-header { margin-bottom: 1.75rem; }
+        .page-header h4 { font-size: 1.5rem; font-weight: 700; color: #1e293b; margin: 0; }
+        .page-header p { color: #64748b; margin: 4px 0 0; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <!-- ════ SIDEBAR ════ -->
+    <div th:replace="~{layout/header :: sidebar('sinhvien')}"></div>
+
+    <!-- ════ MAIN CONTENT ════ -->
+    <div style="margin-left: 260px; min-height: 100vh;">
+        <div class="container-fluid p-4">
+
+            <!-- ── Page Header ── -->
+            <div class="d-flex justify-content-between align-items-center page-header">
+                <div>
+                    <h4><i class="fa-solid fa-user-graduate text-primary me-2"></i>Quản lý Sinh viên</h4>
+                    <p>Danh sách và quản lý toàn bộ sinh viên trong hệ thống</p>
+                </div>
+                <a th:href="@{/admin/sinhvien/create}" class="btn btn-primary shadow-sm px-4 py-2 fw-semibold" style="border-radius: 10px; background: linear-gradient(135deg, #005ae0, #00377a); border: none;">
+                    <i class="fa-solid fa-plus me-2"></i>Thêm sinh viên
+                </a>
+            </div>
+
+            <!-- ── Stat Cards ── -->
+            <div class="row g-3 mb-4">
+                <!-- Tổng -->
+                <div class="col-xl-3 col-md-6">
+                    <div class="card stat-card shadow-sm p-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="stat-icon" style="background: #e0edff;">
+                                <i class="fa-solid fa-user-graduate" style="color: #005ae0;"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted fw-semibold" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:.05em;">Tổng sinh viên</div>
+                                <div class="fw-bold fs-4 lh-1 mt-1" style="color:#1e293b;" th:text="${tongSinhVien}">0</div>
+                            </div>
+                        </div>
+                        <div class="mt-2 pt-2 border-top" style="border-color:#e0edff !important;">
+                            <small class="text-muted"><i class="fa-solid fa-circle-info me-1"></i>Tất cả trạng thái</small>
+                        </div>
+                    </div>
+                </div>
+                <!-- Đang học -->
+                <div class="col-xl-3 col-md-6">
+                    <div class="card stat-card shadow-sm p-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="stat-icon" style="background: #d1fae5;">
+                                <i class="fa-solid fa-chalkboard-user" style="color: #059669;"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted fw-semibold" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:.05em;">Đang học</div>
+                                <div class="fw-bold fs-4 lh-1 mt-1" style="color:#1e293b;" th:text="${sinhvienđanghoc}">0</div>
+                            </div>
+                        </div>
+                        <div class="mt-2 pt-2 border-top" style="border-color:#d1fae5 !important;">
+                            <small class="text-success fw-medium"><i class="fa-solid fa-circle-check me-1"></i>Đang theo học</small>
+                        </div>
+                    </div>
+                </div>
+                <!-- Bảo lưu -->
+                <div class="col-xl-3 col-md-6">
+                    <div class="card stat-card shadow-sm p-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="stat-icon" style="background: #fef3c7;">
+                                <i class="fa-solid fa-circle-pause" style="color: #d97706;"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted fw-semibold" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:.05em;">Bảo lưu</div>
+                                <div class="fw-bold fs-4 lh-1 mt-1" style="color:#1e293b;" th:text="${sinhvienbaoluu}">0</div>
+                            </div>
+                        </div>
+                        <div class="mt-2 pt-2 border-top" style="border-color:#fef3c7 !important;">
+                            <small class="text-warning fw-medium"><i class="fa-solid fa-pause me-1"></i>Tạm dừng học</small>
+                        </div>
+                    </div>
+                </div>
+                <!-- Nghỉ học -->
+                <div class="col-xl-3 col-md-6">
+                    <div class="card stat-card shadow-sm p-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="stat-icon" style="background: #fee2e2;">
+                                <i class="fa-solid fa-user-minus" style="color: #dc2626;"></i>
+                            </div>
+                            <div>
+                                <div class="text-muted fw-semibold" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:.05em;">Nghỉ học</div>
+                                <div class="fw-bold fs-4 lh-1 mt-1" style="color:#1e293b;" th:text="${sinhviennghihoc}">0</div>
+                            </div>
+                        </div>
+                        <div class="mt-2 pt-2 border-top" style="border-color:#fee2e2 !important;">
+                            <small class="text-danger fw-medium"><i class="fa-solid fa-xmark me-1"></i>Đã nghỉ học</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End Stat Cards -->
+
+            <!-- ── Table Card ── -->
+            <div class="card table-card shadow-sm">
+
+                <!-- Card Header: Title + Search + Filters -->
+                <div class="card-header bg-white border-0 pt-4 pb-3 px-4">
+                    <div class="row align-items-center g-3">
+                        <!-- Title -->
+                        <div class="col-md-4">
+                            <h5 class="fw-bold mb-0" style="color:#1e293b;">
+                                <i class="fa-solid fa-list text-primary me-2"></i>Danh sách sinh viên
+                            </h5>
+                        </div>
+                        <!-- Search -->
+                        <div class="col-md-8">
+                            <div class="search-wrapper">
+                                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                                <input type="text" id="customSearch" class="form-control"
+                                       placeholder="Tìm theo tên, mã sinh viên, email...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter Row -->
+                    <div class="row g-2 mt-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-muted mb-1">
+                                <i class="fa-solid fa-building-columns me-1"></i>Lọc theo Khoa
+                            </label>
+                            <select id="filterKhoa" class="form-select">
+                                <option value="">-- Tất cả Khoa --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-muted mb-1">
+                                <i class="fa-solid fa-diagram-project me-1"></i>Lọc theo Ngành
+                            </label>
+                            <select id="filterNganh" class="form-select">
+                                <option value="">-- Tất cả Ngành --</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-muted mb-1">
+                                <i class="fa-solid fa-calendar me-1"></i>Lọc theo Khóa học
+                            </label>
+                            <select id="filterKhoaHoc" class="form-select">
+                                <option value="">-- Tất cả Khóa --</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table Body -->
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table id="studentTable" class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">Sinh viên</th>
+                                    <th>Lớp</th>
+                                    <th>Khoa</th>
+                                    <th>Liên hệ</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-end pe-4">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentTableBody">
+
+                                <!-- Vòng lặp dữ liệu -->
+                                <tr th:each="sv : ${listSinhVien}"
+                                    th:data-khoa="${sv.lopHanhChinh != null and sv.lopHanhChinh.nganh != null and sv.lopHanhChinh.nganh.khoa != null ? sv.lopHanhChinh.nganh.khoa.tenKhoa : ''}"
+                                    th:data-nganh="${sv.lopHanhChinh != null and sv.lopHanhChinh.nganh != null ? sv.lopHanhChinh.nganh.tenNganh : ''}"
+                                    th:data-khoahoc="${sv.lopHanhChinh != null ? sv.lopHanhChinh.khoaHoc : ''}">
+
+                                    <!-- 1. Tên & Mã SV -->
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="sv-avatar">
+                                                <i class="fa-solid fa-user-graduate" style="color: #005ae0;"></i>
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold text-dark" th:text="${sv.hoTen}">Nguyễn Văn A</div>
+                                                <small class="text-muted" th:text="${sv.maSV}">SV123456</small>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <!-- 2. Lớp -->
+                                    <td>
+                                        <span class="badge fw-normal px-3 py-2"
+                                              style="background:#f0f4ff; color:#3b52a5; border-radius:8px;"
+                                              th:text="${sv.lopHanhChinh != null ? sv.lopHanhChinh.tenLopHc : 'Chưa xếp lớp'}">CNTT</span>
+                                    </td>
+
+                                    <!-- 3. Khoa -->
+                                    <td>
+                                        <span class="text-dark small"
+                                              th:text="${sv.lopHanhChinh != null and sv.lopHanhChinh.nganh != null and sv.lopHanhChinh.nganh.khoa != null ? sv.lopHanhChinh.nganh.khoa.tenKhoa : 'Chưa rõ'}">
+                                            Khoa CNTT
+                                        </span>
+                                    </td>
+
+                                    <!-- 4. Liên hệ -->
+                                    <td>
+                                        <div class="d-flex flex-column gap-1">
+                                            <small class="text-dark">
+                                                <i class="fa-solid fa-envelope me-1 text-muted" style="width:14px;"></i>
+                                                <span th:text="${sv.email}">email@apex.edu.vn</span>
+                                            </small>
+                                            <small class="text-muted">
+                                                <i class="fa-solid fa-phone me-1 text-muted" style="width:14px;"></i>
+                                                <span th:text="${sv.sdt}">0123.456.789</span>
+                                            </small>
+                                        </div>
+                                    </td>
+
+                                    <!-- 5. Trạng thái -->
+                                    <td>
+                                        <span th:if="${sv.trangThai == 'Đang học'}"
+                                              class="badge rounded-pill px-3 py-2"
+                                              style="background:#d1fae5; color:#065f46; font-size:0.78rem;">
+                                            <i class="fa-solid fa-circle-check me-1"></i>Đang học
+                                        </span>
+                                        <span th:if="${sv.trangThai == 'Bảo lưu'}"
+                                              class="badge rounded-pill px-3 py-2"
+                                              style="background:#fef3c7; color:#92400e; font-size:0.78rem;">
+                                            <i class="fa-solid fa-pause me-1"></i>Bảo lưu
+                                        </span>
+                                        <span th:unless="${sv.trangThai == 'Đang học' or sv.trangThai == 'Bảo lưu'}"
+                                              class="badge rounded-pill px-3 py-2"
+                                              style="background:#fee2e2; color:#991b1b; font-size:0.78rem;"
+                                              th:text="${sv.trangThai}">Nghỉ học</span>
+                                    </td>
+
+                                    <!-- 6. Hành động -->
+                                    <td class="text-end pe-4">
+                                        <div class="d-flex justify-content-end gap-2">
+                                            <a th:href="@{/admin/sinhvien/update/{id}(id=${sv.id})}"
+                                               class="btn-action btn-edit" title="Chỉnh sửa">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </a>
+                                            <a th:href="@{/admin/sinhvien/delete/{id}(id=${sv.id})}"
+                                               onclick="return confirm('Bạn có chắc chắn muốn xóa sinh viên này không?');"
+                                               class="btn-action btn-delete" title="Xóa">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Không có dữ liệu -->
+                                <tr th:if="${#lists.isEmpty(listSinhVien)}">
+                                    <td colspan="6" class="text-center py-5 text-muted">
+                                        <i class="fa-solid fa-inbox d-block fs-2 mb-3 text-secondary"></i>
+                                        <div class="fw-semibold">Không tìm thấy sinh viên nào</div>
+                                        <small>Hãy thêm sinh viên mới để bắt đầu</small>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- End Table Body -->
+
+            </div>
+            <!-- End Table Card -->
+
+        </div><!-- End container-fluid -->
+    </div><!-- End main-content -->
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            // ─── Init DataTables ───
+            const table = $('#studentTable').DataTable({
+                language: {
+                    url: 'https://cdn.datatables.net/plug-ins/1.13.6/i18n/vi.json'
+                },
+                pageLength: 10,
+                lengthMenu: [5, 10, 20, 50],
+                columnDefs: [
+                    { orderable: false, targets: 5 }
+                ],
+                dom: "<'row'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
+                     "<'row'<'col-sm-12'tr>>" +
+                     "<'row'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+            });
+
+            // ─── Custom search ───
+            $('#customSearch').on('keyup', function () {
+                table.search(this.value).draw();
+            });
+
+            // ─── Collect filter options ───
+            const khoas    = new Set();
+            const nganhs   = new Set();
+            const khoahocs = new Set();
+
+            $('#studentTableBody tr').each(function () {
+                const khoa    = $(this).attr('data-khoa');
+                const nganh   = $(this).attr('data-nganh');
+                const khoahoc = $(this).attr('data-khoahoc');
+                if (khoa)    khoas.add(khoa);
+                if (nganh)   nganhs.add(nganh);
+                if (khoahoc) khoahocs.add(khoahoc);
+            });
+
+            Array.from(khoas).sort().forEach(k => {
+                $('#filterKhoa').append($('<option>', { value: k, text: k }));
+            });
+            Array.from(nganhs).sort().forEach(n => {
+                $('#filterNganh').append($('<option>', { value: n, text: n }));
+            });
+            Array.from(khoahocs).sort().forEach(kh => {
+                $('#filterKhoaHoc').append($('<option>', { value: kh, text: kh }));
+            });
+
+            // ─── Custom filter logic ───
+            $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+                const selKhoa    = $('#filterKhoa').val();
+                const selNganh   = $('#filterNganh').val();
+                const selKhoaHoc = $('#filterKhoaHoc').val();
+
+                const row = $(table.row(dataIndex).node());
+
+                if (selKhoa    && row.attr('data-khoa')    !== selKhoa)    return false;
+                if (selNganh   && row.attr('data-nganh')   !== selNganh)   return false;
+                if (selKhoaHoc && row.attr('data-khoahoc') !== selKhoaHoc) return false;
+
+                return true;
+            });
+
+            $('#filterKhoa, #filterNganh, #filterKhoaHoc').on('change', function () {
+                table.draw();
+            });
+        });
+    </script>
+
+</body>
+</html>
